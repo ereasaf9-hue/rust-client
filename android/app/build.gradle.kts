@@ -59,7 +59,9 @@ android {
             signingConfig = if (hasReleaseSigning) {
                 signingConfigs.getByName("release")
             } else {
-                signingConfigs.getByName("debug")
+                // Unsigned on purpose: a release build must never ship with the
+                // debug key. CI fails the release job when signing is missing.
+                null
             }
         }
         debug {
@@ -104,8 +106,10 @@ android {
     }
 
     testOptions {
-        unitTests.isIncludeAndroidResources = true
-        unitTests.all { it.useJUnit() }
+        unitTests.all {
+            it.useJUnit()
+            it.workingDir = projectDir
+        }
     }
 
     lint {
@@ -141,8 +145,6 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
-    testImplementation("androidx.test:core:1.6.1")
-    testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
@@ -162,4 +164,23 @@ val cargoBuild = tasks.register<Exec>("cargoBuildRust") {
 
 tasks.matching { it.name == "preBuild" }.configureEach {
     if (!skipRust) dependsOn(cargoBuild)
+}
+
+// Host build of the JNI library so JVM unit tests exercise the real native core.
+val hostRustDir = rootProject.projectDir.parentFile.resolve("rust")
+val cargoBuildHost = tasks.register<Exec>("cargoBuildHost") {
+    group = "rust"
+    description = "Builds libaether for the build host (JVM unit tests)."
+    workingDir = hostRustDir
+    // No declared outputs: cargo itself is incremental, and this guarantees the
+    // tests never run against a library older than the Rust sources.
+    commandLine("cargo", "build", "--release", "-p", "aether-jni")
+}
+
+tasks.withType<Test>().configureEach {
+    if (!project.hasProperty("aether.skipHostRust")) {
+        dependsOn(cargoBuildHost)
+    }
+    systemProperty("java.library.path", hostRustDir.resolve("target/release").absolutePath)
+    systemProperty("aether.native.dir", hostRustDir.resolve("target/release").absolutePath)
 }

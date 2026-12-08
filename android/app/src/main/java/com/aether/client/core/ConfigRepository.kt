@@ -1,5 +1,6 @@
 package com.aether.client.core
 
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -22,6 +23,7 @@ import java.io.File
 class ConfigRepository(
     private val core: Core,
     private val scope: CoroutineScope,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val _config = MutableStateFlow(AetherConfig())
     val config: StateFlow<AetherConfig> = _config.asStateFlow()
@@ -56,7 +58,7 @@ class ConfigRepository(
 
     fun scheduleSave(snapshot: AetherConfig) {
         saveJob?.cancel()
-        saveJob = scope.launch(Dispatchers.IO) {
+        saveJob = scope.launch(io) {
             delay(SAVE_DEBOUNCE_MS)
             persist(snapshot)
         }
@@ -66,7 +68,7 @@ class ConfigRepository(
     fun flush() {
         saveJob?.cancel()
         val snapshot = _config.value
-        scope.launch(Dispatchers.IO) { persist(snapshot) }
+        scope.launch(io) { persist(snapshot) }
     }
 
     private fun persist(snapshot: AetherConfig) {
@@ -78,7 +80,7 @@ class ConfigRepository(
         }
     }
 
-    suspend fun saveNow(): Boolean = withContext(Dispatchers.IO) {
+    suspend fun saveNow(): Boolean = withContext(io) {
         try {
             core.save(_config.value)
             true
@@ -93,27 +95,35 @@ class ConfigRepository(
         scheduleSave(config)
     }
 
-    suspend fun profiles(): ProfilesInfo = withContext(Dispatchers.IO) { core.profiles() }
+    suspend fun profiles(): ProfilesInfo = withContext(io) { core.profiles() }
 
-    suspend fun saveProfile(name: String): Result<String> = withContext(Dispatchers.IO) {
-        runCatching { core.saveProfile(name) }
+    suspend fun saveProfile(name: String): Result<String> = withContext(io) {
+        runCatching {
+            core.save(_config.value)
+            core.saveProfile(name)
+        }
     }
 
-    suspend fun activateProfile(name: String): Result<AetherConfig> = withContext(Dispatchers.IO) {
+    suspend fun activateProfile(name: String): Result<AetherConfig> = withContext(io) {
         runCatching {
             core.activateProfile(name).also { _config.value = it }
         }
     }
 
-    suspend fun deleteProfile(name: String): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend fun deleteProfile(name: String): Result<Unit> = withContext(io) {
         runCatching { core.deleteProfile(name) }
     }
 
-    suspend fun exportJson(): Result<String> = withContext(Dispatchers.IO) {
-        runCatching { core.export() }
+    suspend fun exportJson(): Result<String> = withContext(io) {
+        runCatching {
+            // The core exports what is on disk; persist the pending snapshot first
+            // so a quick "edit then export" never loses the last change.
+            core.save(_config.value)
+            core.export()
+        }
     }
 
-    suspend fun importJson(raw: String): Result<AetherConfig> = withContext(Dispatchers.IO) {
+    suspend fun importJson(raw: String): Result<AetherConfig> = withContext(io) {
         runCatching {
             core.import(raw).also {
                 _config.value = it
@@ -122,13 +132,13 @@ class ConfigRepository(
         }
     }
 
-    suspend fun resetAll(): Result<AetherConfig> = withContext(Dispatchers.IO) {
+    suspend fun resetAll(): Result<AetherConfig> = withContext(io) {
         runCatching {
             core.reset().also { _config.value = it }
         }
     }
 
-    suspend fun validate(raw: String): Result<AetherConfig> = withContext(Dispatchers.IO) {
+    suspend fun validate(raw: String): Result<AetherConfig> = withContext(io) {
         runCatching { core.validate(raw) }
     }
 

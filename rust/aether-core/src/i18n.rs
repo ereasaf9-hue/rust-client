@@ -93,6 +93,17 @@ impl Strings {
 
     /// Look up a key; unknown keys return the key itself so the UI stays
     /// readable instead of showing a blank label.
+    /// Merge two catalogs: every key in `fallback` is available, and keys present
+    /// in `self` win. This keeps a partially translated catalog usable.
+    pub fn merged_with(&self, fallback: &Strings) -> Strings {
+        let mut map = fallback.map.clone();
+        map.extend(self.map.clone());
+        Strings {
+            language: self.language,
+            map,
+        }
+    }
+
     pub fn get<'a>(&'a self, key: &'a str) -> &'a str {
         self.map.get(key).map(String::as_str).unwrap_or(key)
     }
@@ -137,7 +148,9 @@ mod tests {
         for tag in ["tr-TR", "tr", "az-AZ", "az-Latn-AZ", "TR_tr", "tr-TR-x"] {
             assert_eq!(resolve(tag), Language::Turkish, "{tag}");
         }
-        for tag in ["en-US", "en-GB", "en", "ru-RU", "de-DE", "ar-SA", "fr-FR", "ja-JP", ""] {
+        for tag in [
+            "en-US", "en-GB", "en", "ru-RU", "de-DE", "ar-SA", "fr-FR", "ja-JP", "",
+        ] {
             assert_eq!(resolve(tag), Language::English, "{tag}");
         }
     }
@@ -163,5 +176,17 @@ mod tests {
     #[test]
     fn rejects_malformed_catalog() {
         assert!(Strings::from_json(Language::English, "[1,2,3]").is_err());
+    }
+
+    #[test]
+    fn merge_keeps_fallback_keys_and_prefers_selected() {
+        let tr = Strings::from_json(Language::Turkish, r#"{"a":"bir","b":"iki"}"#).unwrap();
+        let en = Strings::from_json(Language::English, r#"{"a":"one","c":"three"}"#).unwrap();
+        let merged = tr.merged_with(&en);
+        assert_eq!(merged.language(), Language::Turkish);
+        assert_eq!(merged.get("a"), "bir");
+        assert_eq!(merged.get("b"), "iki");
+        assert_eq!(merged.get("c"), "three");
+        assert_eq!(merged.len(), 3);
     }
 }

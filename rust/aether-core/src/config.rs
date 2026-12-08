@@ -302,8 +302,7 @@ impl AetherConfig {
             self.appearance.accent = "#9333EA".to_string();
         }
 
-        self.performance.sample_interval_ms =
-            self.performance.sample_interval_ms.clamp(250, 5000);
+        self.performance.sample_interval_ms = self.performance.sample_interval_ms.clamp(250, 5000);
 
         let c = &mut self.controls;
         c.sensitivity = clamp01(c.sensitivity, 0.1, 3.0);
@@ -533,7 +532,9 @@ impl ConfigStore {
     // -- profiles ----------------------------------------------------------
 
     fn profile_path(&self, name: &str) -> Result<PathBuf, ConfigError> {
-        Ok(self.profiles_dir().join(format!("{}.json", sanitize_profile_name(name)?)))
+        Ok(self
+            .profiles_dir()
+            .join(format!("{}.json", sanitize_profile_name(name)?)))
     }
 
     pub fn list_profiles(&self) -> Vec<String> {
@@ -736,7 +737,10 @@ mod tests {
     #[test]
     fn rejects_unsafe_profile_names() {
         assert!(sanitize_profile_name("   ").is_err());
-        assert_eq!(sanitize_profile_name("../../etc/passwd").unwrap(), "______etc_passwd");
+        assert_eq!(
+            sanitize_profile_name("../../etc/passwd").unwrap(),
+            "______etc_passwd"
+        );
         assert!(sanitize_profile_name(&"x".repeat(41)).is_err());
     }
 

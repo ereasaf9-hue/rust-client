@@ -75,10 +75,16 @@ impl FrameStats {
     }
 
     pub fn min_fps(&self) -> f32 {
-        self.times
-            .iter()
-            .copied()
-            .fold(0.0_f32, |acc, ms| if ms > 0.0 { acc.max(1000.0 / ms) } else { acc })
+        if self.times.is_empty() {
+            return 0.0;
+        }
+        self.times.iter().fold(f32::INFINITY, |acc, ms| {
+            if *ms > 0.0 {
+                acc.min(1000.0 / ms)
+            } else {
+                acc
+            }
+        })
     }
 
     /// Frame time at the given percentile (1.0 = worst frame).
@@ -164,8 +170,11 @@ impl CpsCounter {
 
     /// Clicks inside the window, extrapolated to a per-second rate.
     pub fn cps(&self, now_ms: u64) -> u32 {
-        let cutoff = now_ms.saturating_sub(self.window_ms);
-        let count = self.events.iter().filter(|&&t| t > cutoff).count();
+        // Signed arithmetic: an event that happens exactly `window_ms` ago is
+        // still inside the window, and early timestamps (now < window) must not
+        // collapse the cutoff to zero.
+        let cutoff = now_ms as i64 - self.window_ms as i64;
+        let count = self.events.iter().filter(|&&t| t as i64 >= cutoff).count();
         if self.window_ms == 1_000 {
             count as u32
         } else {
@@ -184,9 +193,9 @@ impl CpsCounter {
     /// Drop timestamps that can no longer influence the window. Called on every
     /// record, so memory is bounded by the click rate times the window length.
     pub fn prune(&mut self, now_ms: u64) {
-        let cutoff = now_ms.saturating_sub(self.window_ms);
+        let cutoff = now_ms as i64 - self.window_ms as i64;
         while let Some(&front) = self.events.front() {
-            if front <= cutoff {
+            if (front as i64) < cutoff {
                 self.events.pop_front();
             } else {
                 break;
@@ -292,5 +301,26 @@ mod tests {
         c.record(200);
         c.record(300);
         assert_eq!(c.cps(300), 6);
+    }
+
+    #[test]
+    fn cps_counts_events_at_window_boundary() {
+        let mut c = CpsCounter::new(1_000);
+        assert_eq!(c.record(0), 1);
+        for t in 1..5 {
+            c.record(t * 100);
+        }
+        assert_eq!(c.cps(400), 5);
+        assert_eq!(c.cps(1_000), 5);
+        assert_eq!(c.cps(1_001), 4);
+    }
+
+    #[test]
+    fn min_fps_is_the_slowest_instantaneous_rate() {
+        let mut s = FrameStats::new(16);
+        s.record(10.0); // 100 fps
+        s.record(50.0); // 20 fps
+        assert_eq!(s.min_fps(), 20.0);
+        assert!(s.average_fps() > s.min_fps());
     }
 }

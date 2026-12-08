@@ -202,7 +202,14 @@ impl HudLayout {
         items
     }
 
-    pub fn set_rect(&mut self, id: &str, x: f32, y: f32, w: f32, h: f32) -> Option<(f32, f32, f32, f32)> {
+    pub fn set_rect(
+        &mut self,
+        id: &str,
+        x: f32,
+        y: f32,
+        w: f32,
+        h: f32,
+    ) -> Option<(f32, f32, f32, f32)> {
         let (cx, cy, cw, ch) = clamp_rect(x, y, w, h);
         let e = self.get_mut(id)?;
         if e.locked {
@@ -241,11 +248,11 @@ impl HudLayout {
 
         for other in self.elements.iter().filter(|e| e.id != id && e.visible) {
             let v_candidates = [
-                (other.x, out_x),                       // left / left
-                (other.x + other.w, out_x + w),         // right / right
+                (other.x, out_x),                           // left / left
+                (other.x + other.w, out_x + w),             // right / right
                 (other.x + other.w * 0.5, out_x + w * 0.5), // centres
-                (other.x, out_x + w),                   // snap my right to their left
-                (other.x + other.w, out_x),             // snap my left to their right
+                (other.x, out_x + w),                       // snap my right to their left
+                (other.x + other.w, out_x),                 // snap my left to their right
             ];
             for (target, mine) in v_candidates {
                 let delta = target - mine;
@@ -253,7 +260,10 @@ impl HudLayout {
                     best_dx = delta.abs();
                     out_x = x + delta;
                     guides.retain(|g| g.axis != "vertical");
-                    guides.push(Guide { axis: "vertical".into(), position: target });
+                    guides.push(Guide {
+                        axis: "vertical".into(),
+                        position: target,
+                    });
                 }
             }
 
@@ -268,7 +278,10 @@ impl HudLayout {
                     best_dy = delta.abs();
                     out_y = y + delta;
                     guides.retain(|g| g.axis != "horizontal");
-                    guides.push(Guide { axis: "horizontal".into(), position: target });
+                    guides.push(Guide {
+                        axis: "horizontal".into(),
+                        position: target,
+                    });
                 }
             }
         }
@@ -285,7 +298,10 @@ impl HudLayout {
                 } else {
                     out_y += delta;
                 }
-                guides.push(Guide { axis: axis.into(), position: target });
+                guides.push(Guide {
+                    axis: axis.into(),
+                    position: target,
+                });
             }
         }
 
@@ -300,7 +316,11 @@ impl HudLayout {
         }
 
         let (cx, cy, _, _) = clamp_rect(out_x, out_y, w, h);
-        SnapResult { x: cx, y: cy, guides }
+        SnapResult {
+            x: cx,
+            y: cy,
+            guides,
+        }
     }
 
     pub fn reset(&mut self) {
@@ -350,11 +370,7 @@ pub fn clamp_rect(x: f32, y: f32, w: f32, h: f32) -> (f32, f32, f32, f32) {
 }
 
 /// Map a rect from the reference canvas into real pixels.
-pub fn to_screen(
-    rect: (f32, f32, f32, f32),
-    scale_x: f32,
-    scale_y: f32,
-) -> (f32, f32, f32, f32) {
+pub fn to_screen(rect: (f32, f32, f32, f32), scale_x: f32, scale_y: f32) -> (f32, f32, f32, f32) {
     (
         rect.0 * scale_x,
         rect.1 * scale_y,

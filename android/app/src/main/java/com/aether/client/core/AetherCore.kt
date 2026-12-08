@@ -110,6 +110,13 @@ data class CpsSnapshot(
 
 class CoreException(message: String) : Exception(message)
 
+/** Unwrap `{"ok":true,"data":...}` for callers that only need the payload. */
+internal fun decodeEnvelopeData(response: String): JsonElement {
+    val envelope = AetherJson.decodeFromString(Envelope.serializer(), response)
+    if (!envelope.ok) throw CoreException(envelope.error ?: "native call failed")
+    return envelope.data ?: throw CoreException("native call returned no data")
+}
+
 /** Typed facade over the native core. All calls are synchronous and cheap. */
 class Core {
 
@@ -143,7 +150,14 @@ class Core {
 
     fun reset(): AetherConfig = decodeAs(AetherCore.nativeReset())
 
-    fun validate(raw: String): AetherConfig = decodeAs(AetherCore.nativeValidate(raw))
+    fun validate(raw: String): AetherConfig {
+        // The core answers {"valid":true,"config":{...}} so validation can report
+        // a warning list later without changing the envelope shape.
+        val data = decode(AetherCore.nativeValidate(raw)) as? kotlinx.serialization.json.JsonObject
+            ?: throw CoreException("validate returned no object")
+        val config = data["config"] ?: throw CoreException("validate returned no config")
+        return AetherJson.decodeFromJsonElement(AetherConfig.serializer(), config)
+    }
 
     fun import(raw: String): AetherConfig = decodeAs(AetherCore.nativeImport(raw))
 
@@ -159,7 +173,13 @@ class Core {
 
     fun profiles(): ProfilesInfo = decodeAs(AetherCore.nativeProfiles())
 
-    fun saveProfile(name: String): String = decodeAs(AetherCore.nativeSaveProfile(name))
+    fun saveProfile(name: String): String {
+        val data = decode(AetherCore.nativeSaveProfile(name))
+        return (data as? kotlinx.serialization.json.JsonObject)
+            ?.get("name")
+            ?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+            ?: name
+    }
 
     fun activateProfile(name: String): AetherConfig = decodeAs(AetherCore.nativeActivateProfile(name))
 
@@ -203,7 +223,10 @@ class NativeFrameStats(capacity: Int = 180) : AutoCloseable {
     fun snapshot(): FrameSnapshot =
         if (handle > 0) {
             try {
-                AetherJson.decodeFromString(FrameSnapshot.serializer(), AetherCore.nativeFrameStatsSnapshot(handle))
+                AetherJson.decodeFromJsonElement(
+                    FrameSnapshot.serializer(),
+                    decodeEnvelopeData(AetherCore.nativeFrameStatsSnapshot(handle)),
+                )
             } catch (t: Throwable) {
                 FrameSnapshot()
             }
@@ -233,7 +256,10 @@ class NativeCpsCounter(windowMs: Long = 1000) : AutoCloseable {
     fun snapshot(nowMs: Long): CpsSnapshot =
         if (handle > 0) {
             try {
-                AetherJson.decodeFromString(CpsSnapshot.serializer(), AetherCore.nativeCpsSnapshot(handle, nowMs))
+                AetherJson.decodeFromJsonElement(
+                    CpsSnapshot.serializer(),
+                    decodeEnvelopeData(AetherCore.nativeCpsSnapshot(handle, nowMs)),
+                )
             } catch (t: Throwable) {
                 CpsSnapshot()
             }

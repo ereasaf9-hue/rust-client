@@ -7,20 +7,30 @@
 //! * Panics are caught and converted to `ok:false` instead of aborting the app.
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
-use std::sync::{Mutex, MutexGuard, OnceLock};
+use std::sync::{Mutex, OnceLock, RwLock};
 
 use aether_core::config::{AetherConfig, ConfigStore, LoadOutcome};
 use aether_core::hud::{self, HudLayout};
 use aether_core::i18n::{self, Language, Strings};
+use aether_core::stats::{CpsCounter, FrameStats};
 use jni::objects::{JClass, JString};
 use jni::sys::jstring;
 use jni::JNIEnv;
 use serde_json::{json, Value};
 
-static STORE: OnceLock<Mutex<ConfigStore>> = OnceLock::new();
+/// Active configuration store. `ConfigStore` is just a directory handle, so it is
+/// cheap to clone out of the lock; re-initialising (tests, restored data) simply
+/// replaces the handle instead of being a one-shot operation.
+static STORE: RwLock<Option<ConfigStore>> = RwLock::new(None);
 
-fn store() -> Option<MutexGuard<'static, ConfigStore>> {
-    STORE.get().and_then(|m| m.lock().ok())
+fn store() -> Option<ConfigStore> {
+    STORE.read().ok().and_then(|guard| guard.clone())
+}
+
+fn install_store(store: ConfigStore) {
+    if let Ok(mut guard) = STORE.write() {
+        *guard = Some(store);
+    }
 }
 
 fn ok(data: Value) -> String {
@@ -59,8 +69,23 @@ fn outcome_json(outcome: LoadOutcome) -> Value {
     json!({
         "config": outcome.config,
         "warnings": outcome.warnings,
-        "recoveredFromBackup": outcome.recovered_from_backup,
-        "usedDefaults": outcome.used_defaults,
+        "recovered_from_backup": outcome.recovered_from_backup,
+        "used_defaults": outcome.used_defaults,
+    })
+}
+
+/// JSON contract for `FrameSnapshot` in Kotlin. Kept as a pure function so the
+/// key names can be unit-tested without a JVM.
+fn frame_snapshot_json(stats: &FrameStats) -> Value {
+    json!({
+        "instant": stats.instant_fps(),
+        "average": stats.average_fps(),
+        "min": stats.min_fps(),
+        "average_frame_ms": stats.average_frame_ms(),
+        "p99_frame_ms": stats.percentile_frame_ms(0.99),
+        "jank_ratio": stats.jank_ratio(),
+        "frames": stats.total_frames(),
+        "history": stats.history(64),
     })
 }
 
@@ -77,13 +102,12 @@ pub extern "system" fn Java_com_aether_client_core_AetherCore_nativeVersion(
     mut env: JNIEnv,
     _class: JClass,
 ) -> jstring {
-    let payload = json!({
+    let out = ok(json!({
         "core": aether_core::CORE_VERSION,
         "build": aether_core::core_build_id(),
         "schema": aether_core::SCHEMA_VERSION,
-    })
-    .to_string();
-    java_string(&mut env, payload)
+    }));
+    java_string(&mut env, out)
 }
 
 #[no_mangle]
@@ -98,9 +122,7 @@ pub extern "system" fn Java_com_aether_client_core_AetherCore_nativeInit(
         let store = ConfigStore::new(config_dir);
         let outcome = store.load_with_recovery();
         let _ = store.save(&outcome.config);
-        STORE
-            .set(Mutex::new(store))
-            .map_err(|_| "core already initialised".to_string())?;
+        install_store(store);
         Ok(outcome_json(outcome))
     });
     java_string(&mut env, out)
@@ -226,7 +248,9 @@ pub extern "system" fn Java_com_aether_client_core_AetherCore_nativeSaveProfile(
     let out = respond(move || {
         let store = store().ok_or("core not initialised")?;
         let outcome = store.load_with_recovery();
-        let saved = store.save_profile(&name, &outcome.config).map_err(|e| e.to_string())?;
+        let saved = store
+            .save_profile(&name, &outcome.config)
+            .map_err(|e| e.to_string())?;
         Ok(json!({ "name": saved }))
     });
     java_string(&mut env, out)
@@ -259,7 +283,15 @@ pub extern "system" fn Java_com_aether_client_core_AetherCore_nativeDeleteProfil
     let out = respond(move || {
         let store = store().ok_or("core not initialised")?;
         store.delete_profile(&name).map_err(|e| e.to_string())?;
-        Ok(json!({ "deleted": true }))
+        // Deleting the profile you are using must not leave the app pointing at
+        // a file that no longer exists.
+        let outcome = store.load_with_recovery();
+        let mut cfg = outcome.config;
+        if cfg.active_profile == name {
+            cfg.active_profile = "default".to_string();
+            store.save(&cfg).map_err(|e| e.to_string())?;
+        }
+        Ok(json!({ "deleted": true, "active_profile": cfg.active_profile }))
     });
     java_string(&mut env, out)
 }
@@ -325,13 +357,16 @@ pub extern "system" fn Java_com_aether_client_core_AetherCore_nativeStrings(
     let en = read_string(&mut env, &en_catalog);
     let out = respond(move || {
         let language = Language::from_code(&lang).unwrap_or(Language::English);
-        let (catalog, raw) = match language {
-            Language::Turkish => (Language::Turkish, tr),
-            Language::English => (Language::English, en),
+        let english = Strings::from_json(Language::English, &en).map_err(|e| e.to_string())?;
+        let selected = match language {
+            Language::Turkish => {
+                Strings::from_json(Language::Turkish, &tr).map_err(|e| e.to_string())?
+            }
+            Language::English => english.clone(),
         };
-        let strings = Strings::from_json(catalog, &raw).map_err(|e| e.to_string())?;
+        let strings = selected.merged_with(&english);
         let map: Value = serde_json::from_str(&strings.to_json()).map_err(|e| e.to_string())?;
-        Ok(json!({ "language": catalog.code(), "strings": map }))
+        Ok(json!({ "language": language.code(), "strings": map }))
     });
     java_string(&mut env, out)
 }
@@ -357,8 +392,6 @@ pub extern "system" fn Java_com_aether_client_core_AetherCore_nativeResolveLocal
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
-
-use aether_core::stats::{CpsCounter, FrameStats};
 
 static NEXT_HANDLE: AtomicU64 = AtomicU64::new(1);
 static FRAME_MONITORS: OnceLock<Mutex<HashMap<u64, FrameStats>>> = OnceLock::new();
@@ -410,16 +443,7 @@ pub extern "system" fn Java_com_aether_client_core_AetherCore_nativeFrameStatsSn
     let out = respond(move || {
         let map = frame_monitors().lock().map_err(|_| "stats lock poisoned")?;
         let stats = map.get(&(id as u64)).ok_or("unknown monitor")?;
-        Ok(json!({
-            "instant": stats.instant_fps(),
-            "average": stats.average_fps(),
-            "min": stats.min_fps(),
-            "averageFrameMs": stats.average_frame_ms(),
-            "p99FrameMs": stats.percentile_frame_ms(0.99),
-            "jankRatio": stats.jank_ratio(),
-            "frames": stats.total_frames(),
-            "history": stats.history(64),
-        }))
+        Ok(frame_snapshot_json(stats))
     });
     java_string(&mut env, out)
 }
@@ -516,5 +540,79 @@ pub extern "system" fn Java_com_aether_client_core_AetherCore_nativeCpsDestroy(
 ) {
     if let Ok(mut map) = cps_monitors().lock() {
         map.remove(&(id as u64));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The Kotlin side decodes with `JsonNamingStrategy.SnakeCase`; any camelCase
+    /// key silently falls back to the Kotlin default value, so this guards the
+    /// boundary contract.
+    #[test]
+    fn frame_snapshot_uses_snake_case_keys() {
+        let mut stats = FrameStats::new(64);
+        stats.record(16.0);
+        let value = frame_snapshot_json(&stats);
+        let keys: Vec<&str> = value
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect();
+        for key in [
+            "instant",
+            "average",
+            "min",
+            "average_frame_ms",
+            "p99_frame_ms",
+            "jank_ratio",
+            "frames",
+            "history",
+        ] {
+            assert!(keys.contains(&key), "missing {key} in {keys:?}");
+        }
+        for key in &keys {
+            assert!(
+                !key.chars().any(|c| c.is_ascii_uppercase()),
+                "{key} must be snake_case"
+            );
+        }
+    }
+
+    #[test]
+    fn load_outcome_uses_snake_case_keys() {
+        let outcome = LoadOutcome {
+            config: AetherConfig::default(),
+            warnings: Vec::new(),
+            recovered_from_backup: true,
+            used_defaults: false,
+        };
+        let value = outcome_json(outcome);
+        assert_eq!(value["recovered_from_backup"], json!(true));
+        assert_eq!(value["used_defaults"], json!(false));
+        assert!(value["config"].is_object());
+    }
+
+    #[test]
+    fn ok_and_err_envelopes_have_a_stable_shape() {
+        let good: Value = serde_json::from_str(&ok(json!({"x": 1}))).unwrap();
+        assert_eq!(good["ok"], json!(true));
+        assert!(good["error"].is_null());
+        assert_eq!(good["data"]["x"], json!(1));
+
+        let bad: Value = serde_json::from_str(&err("boom")).unwrap();
+        assert_eq!(bad["ok"], json!(false));
+        assert_eq!(bad["error"], json!("boom"));
+    }
+
+    #[test]
+    fn strings_response_language_matches_catalog() {
+        let strings = Strings::from_json(Language::Turkish, r#"{"a":"bir"}"#).unwrap();
+        let en = Strings::from_json(Language::English, r#"{"b":"two"}"#).unwrap();
+        let merged = strings.merged_with(&en);
+        assert_eq!(merged.language().code(), "tr");
+        assert_eq!(merged.get("b"), "two");
     }
 }
