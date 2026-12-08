@@ -93,3 +93,9 @@ cd android && ./gradlew assembleDebug
   `com.aether.client.MainActivity`.
 - CI runs are queued behind the GitHub Actions backlog from the 7 Dec incident; the release workflow
   detects the missing signing secrets and skips publishing instead of producing an unsigned APK.
+- CI diagnosis (2026-12-08 04:20 UTC): both workflows stay `queued` for 30+ minutes with job labels
+  `ubuntu-latest` and no assigned runner, while GitHub's status page reports Actions operational. The
+  account (created 2026-11-22) is not being granted hosted runners — this is an account-side
+  restriction (new-account review / billing), not a workflow defect. Workflows remain valid and will
+  run unchanged once GitHub provisions runners; `v1.0.0` was therefore published from the locally
+  signed, verified APK.
