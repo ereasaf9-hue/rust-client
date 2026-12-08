@@ -16,9 +16,8 @@ import java.io.File
  * Single source of truth for the active configuration.
  *
  * Writes are debounced by 250 ms and performed on [Dispatchers.IO]; the UI only
- * ever sees an immutable snapshot, which keeps recomposition predictable. The
- * same instance is shared with the overlay service so both surfaces stay in
- * sync without polling.
+ * ever sees an immutable snapshot, which keeps recomposition predictable.
+ * The Rust-backed repository is the source of truth for app-local preferences.
  */
 class ConfigRepository(
     private val core: Core,

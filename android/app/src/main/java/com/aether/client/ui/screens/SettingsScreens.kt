@@ -1,8 +1,5 @@
 package com.aether.client.ui.screens
 
-import android.content.Intent
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,22 +19,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.ColorLens
-import androidx.compose.material.icons.rounded.Dashboard
-import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.MonitorHeart
-import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,7 +39,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -61,14 +47,11 @@ import com.aether.client.AetherViewModel
 import com.aether.client.core.Accents
 import com.aether.client.core.BackgroundStyles
 import com.aether.client.core.LanguagePref
-import com.aether.client.core.PerformanceModes
-import com.aether.client.overlay.OverlayPermissions
 import com.aether.client.ui.components.AetherCard
 import com.aether.client.ui.components.AetherSlider
 import com.aether.client.ui.components.ConfirmDialog
 import com.aether.client.ui.components.DangerButton
 import com.aether.client.ui.components.InfoBanner
-import com.aether.client.ui.components.PrimaryButton
 import com.aether.client.ui.components.SectionHeader
 import com.aether.client.ui.components.SegmentedControl
 import com.aether.client.ui.components.SettingRow
@@ -101,22 +84,9 @@ fun SettingsScreen(vm: AetherViewModel, onNavigate: (String) -> Unit) {
         AetherCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
             SettingsLink(Icons.Rounded.Language, strings.t("screen.language.title"), strings.t("settings.language_value.${config.general.language}"), { onNavigate(Routes.LANGUAGE) })
             Divider()
-            SettingsLink(Icons.Rounded.Palette, strings.t("screen.appearance.title"), config.appearance.accent, { onNavigate(Routes.APPEARANCE) })
+            SettingsLink(Icons.Rounded.Palette, strings.t("screen.appearance.title"), strings.t("settings.appearance_body"), { onNavigate(Routes.APPEARANCE) })
             Divider()
             SettingsLink(Icons.Rounded.Tune, strings.t("screen.general.title"), strings.t("settings.general_body"), { onNavigate(Routes.GENERAL) })
-        }
-
-        Spacer(Modifier.height(16.dp))
-        SectionHeader(title = strings.t("settings.features"))
-        Spacer(Modifier.height(8.dp))
-        AetherCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
-            SettingsLink(Icons.Rounded.Dashboard, strings.t("screen.overlay.title"), strings.t("settings.overlay_body"), { onNavigate(Routes.OVERLAY) })
-            Divider()
-            SettingsLink(Icons.Rounded.Folder, strings.t("screen.profiles.title"), config.activeProfile, { onNavigate(Routes.PROFILES) })
-            Divider()
-            SettingsLink(Icons.Rounded.Settings, strings.t("screen.controls.title"), strings.t("settings.controls_body"), { onNavigate(Routes.CONTROLS) })
-            Divider()
-            SettingsLink(Icons.Rounded.AutoAwesome, strings.t("screen.performance.title"), strings.t("performance.mode.${config.performance.mode}"), { onNavigate(Routes.PERFORMANCE) })
         }
 
         Spacer(Modifier.height(16.dp))
@@ -124,10 +94,6 @@ fun SettingsScreen(vm: AetherViewModel, onNavigate: (String) -> Unit) {
         Spacer(Modifier.height(8.dp))
         AetherCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
             SettingsLink(Icons.Rounded.SystemUpdate, strings.t("screen.updates.title"), "v${vm.currentVersionName()}", { onNavigate(Routes.UPDATES) })
-            Divider()
-            SettingsLink(Icons.Rounded.MonitorHeart, strings.t("screen.diagnostics.title"), strings.t("settings.diagnostics_body"), { onNavigate(Routes.DIAGNOSTICS) })
-            Divider()
-            SettingsLink(Icons.Rounded.Badge, strings.t("screen.account.title"), strings.t("settings.account_body"), { onNavigate(Routes.ACCOUNT) })
             Divider()
             SettingsLink(Icons.Rounded.Info, strings.t("screen.about.title"), strings.t("settings.about_body"), { onNavigate(Routes.ABOUT) })
         }
@@ -319,17 +285,6 @@ fun AppearanceScreen(vm: AetherViewModel, onBack: () -> Unit) {
                 checked = appearance.showGlow,
                 onCheckedChange = { v -> vm.update { it.copy(appearance = it.appearance.copy(showGlow = v)) } },
             )
-            ToggleRow(
-                title = strings.t("appearance.reduce_motion"),
-                subtitle = strings.t("appearance.reduce_motion_body"),
-                checked = appearance.reduceMotion,
-                onCheckedChange = { v -> vm.update { it.copy(appearance = it.appearance.copy(reduceMotion = v)) } },
-            )
-            ToggleRow(
-                title = strings.t("appearance.compact"),
-                checked = appearance.compactLists,
-                onCheckedChange = { v -> vm.update { it.copy(appearance = it.appearance.copy(compactLists = v)) } },
-            )
         }
         Spacer(Modifier.height(28.dp))
     }
@@ -342,51 +297,10 @@ fun AppearanceScreen(vm: AetherViewModel, onBack: () -> Unit) {
 @Composable
 fun GeneralScreen(vm: AetherViewModel, onBack: () -> Unit) {
     val strings = LocalStrings.current
-    val config by vm.config.collectAsStateWithLifecycle()
-    val general = config.general
     var confirmReset by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
 
     SettingsPage(strings.t("screen.general.title"), strings.t("screen.general.subtitle"), onBack) {
-        AetherCard {
-            ToggleRow(
-                title = strings.t("general.notifications"),
-                subtitle = strings.t("general.notifications_body"),
-                icon = Icons.Rounded.Notifications,
-                checked = general.notifications,
-                onCheckedChange = { v -> vm.update { it.copy(general = it.general.copy(notifications = v)) } },
-            )
-            ToggleRow(
-                title = strings.t("general.haptics"),
-                icon = Icons.Rounded.Vibration,
-                checked = general.haptics,
-                onCheckedChange = { v -> vm.update { it.copy(general = it.general.copy(haptics = v)) } },
-            )
-            ToggleRow(
-                title = strings.t("general.animations"),
-                icon = Icons.Rounded.AutoAwesome,
-                checked = general.animations,
-                onCheckedChange = { v -> vm.update { it.copy(general = it.general.copy(animations = v)) } },
-            )
-            ToggleRow(
-                title = strings.t("general.launch_prompt"),
-                subtitle = strings.t("general.launch_prompt_body"),
-                checked = general.launchMinecraftPrompt,
-                onCheckedChange = { v -> vm.update { it.copy(general = it.general.copy(launchMinecraftPrompt = v)) } },
-            )
-            ToggleRow(
-                title = strings.t("general.keep_awake"),
-                checked = config.performance.keepScreenOn,
-                onCheckedChange = { v -> vm.update { it.copy(performance = it.performance.copy(keepScreenOn = v)) } },
-            )
-            ToggleRow(
-                title = strings.t("general.logging"),
-                subtitle = strings.t("general.logging_body"),
-                checked = config.performance.diagnosticLogging,
-                onCheckedChange = { v -> vm.update { it.copy(performance = it.performance.copy(diagnosticLogging = v)) } },
-            )
-        }
-
         Spacer(Modifier.height(18.dp))
         SectionHeader(title = strings.t("general.danger"))
         Spacer(Modifier.height(8.dp))
@@ -415,140 +329,5 @@ fun GeneralScreen(vm: AetherViewModel, onBack: () -> Unit) {
             },
             onDismiss = { confirmReset = false },
         )
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Overlay
-// ---------------------------------------------------------------------------
-
-@Composable
-fun OverlaySettingsScreen(vm: AetherViewModel, onBack: () -> Unit) {
-    val strings = LocalStrings.current
-    val context = LocalContext.current
-    val config by vm.config.collectAsStateWithLifecycle()
-    val overlay = config.overlay
-    val accent = LocalDesign.current.accent
-    var permissionGranted by remember { mutableStateOf(vm.canDrawOverlays()) }
-    var message by remember { mutableStateOf<String?>(null) }
-
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
-    ) {
-        permissionGranted = vm.canDrawOverlays()
-        if (permissionGranted) {
-            vm.update { it.copy(overlay = it.overlay.copy(enabled = true, hidden = false)) }
-            vm.startOverlay()
-        }
-    }
-
-    SettingsPage(strings.t("screen.overlay.title"), strings.t("screen.overlay.subtitle"), onBack) {
-        InfoBanner(
-            text = strings.t("overlay.explain_body"),
-            tone = com.aether.client.ui.components.BannerTone.INFO,
-            title = strings.t("overlay.explain_title"),
-        )
-
-        Spacer(Modifier.height(16.dp))
-        AetherCard(elevated = true) {
-            ToggleRow(
-                title = strings.t("overlay.enabled"),
-                subtitle = when {
-                    overlay.enabled && vm.overlayRunning -> strings.t("overlay.running")
-                    overlay.enabled && !permissionGranted -> strings.t("overlay.permission_missing")
-                    else -> strings.t("overlay.stopped")
-                },
-                icon = Icons.Rounded.Dashboard,
-                checked = overlay.enabled && vm.overlayRunning,
-                onCheckedChange = { want ->
-                    if (want) {
-                        if (!permissionGranted) {
-                            permissionLauncher.launch(OverlayPermissions.settingsIntent(context))
-                        } else {
-                            vm.update { it.copy(overlay = it.overlay.copy(enabled = true, hidden = false)) }
-                            val started = vm.startOverlay()
-                            message = if (started) strings.t("overlay.started") else strings.t("overlay.permission_missing")
-                        }
-                    } else {
-                        vm.update { it.copy(overlay = it.overlay.copy(enabled = false, hidden = false)) }
-                        vm.stopOverlay()
-                    }
-                },
-            )
-            if (message != null) {
-                Text(message!!, style = MaterialTheme.typography.bodySmall, color = accent, modifier = Modifier.padding(bottom = 6.dp))
-            }
-            ToggleRow(
-                title = strings.t("overlay.hidden"),
-                subtitle = strings.t("overlay.hidden_body"),
-                checked = overlay.hidden,
-                enabled = overlay.enabled,
-                onCheckedChange = { v ->
-                    vm.update { it.copy(overlay = it.overlay.copy(hidden = v)) }
-                    if (!v) vm.startOverlay()
-                },
-            )
-            ToggleRow(
-                title = strings.t("overlay.haptics"),
-                checked = overlay.haptics,
-                onCheckedChange = { v -> vm.update { it.copy(overlay = it.overlay.copy(haptics = v)) } },
-            )
-            ToggleRow(
-                title = strings.t("overlay.auto_attach"),
-                subtitle = strings.t("overlay.auto_attach_body"),
-                checked = overlay.autoAttach,
-                onCheckedChange = { v -> vm.update { it.copy(overlay = it.overlay.copy(autoAttach = v)) } },
-            )
-        }
-
-        Spacer(Modifier.height(18.dp))
-        SectionHeader(title = strings.t("overlay.appearance"))
-        Spacer(Modifier.height(8.dp))
-        AetherCard {
-            Row {
-                Text(strings.t("overlay.size"), style = MaterialTheme.typography.bodyMedium, color = AetherPalette.TextSecondary, modifier = Modifier.weight(1f))
-                Text("${overlay.buttonSizeDp.roundToInt()} dp", style = MaterialTheme.typography.labelMedium, color = accent)
-            }
-            AetherSlider(
-                value = overlay.buttonSizeDp,
-                onValueChange = { v -> vm.update { it.copy(overlay = it.overlay.copy(buttonSizeDp = v)) } },
-                valueRange = 40f..72f,
-                steps = 7,
-            )
-            Row {
-                Text(strings.t("overlay.opacity"), style = MaterialTheme.typography.bodyMedium, color = AetherPalette.TextSecondary, modifier = Modifier.weight(1f))
-                Text("${(overlay.opacity * 100).roundToInt()}%", style = MaterialTheme.typography.labelMedium, color = accent)
-            }
-            AetherSlider(
-                value = overlay.opacity,
-                onValueChange = { v -> vm.update { it.copy(overlay = it.overlay.copy(opacity = v)) } },
-                valueRange = 0.3f..1f,
-                steps = 6,
-            )
-            Row {
-                Text(strings.t("overlay.panel_scale"), style = MaterialTheme.typography.bodyMedium, color = AetherPalette.TextSecondary, modifier = Modifier.weight(1f))
-                Text("${(overlay.panelScale * 100).roundToInt()}%", style = MaterialTheme.typography.labelMedium, color = accent)
-            }
-            AetherSlider(
-                value = overlay.panelScale,
-                onValueChange = { v -> vm.update { it.copy(overlay = it.overlay.copy(panelScale = v)) } },
-                valueRange = 0.85f..1.15f,
-                steps = 5,
-            )
-            Spacer(Modifier.height(6.dp))
-            com.aether.client.ui.components.GhostButton(
-                text = strings.t("overlay.reset_position"),
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { vm.update { it.copy(overlay = it.overlay.copy(positionX = 0.88f, positionY = 0.42f)) } },
-            )
-        }
-
-        Spacer(Modifier.height(14.dp))
-        InfoBanner(
-            text = strings.t("overlay.limitations_body"),
-            tone = com.aether.client.ui.components.BannerTone.WARNING,
-            title = strings.t("overlay.limitations_title"),
-        )
-        Spacer(Modifier.height(28.dp))
     }
 }

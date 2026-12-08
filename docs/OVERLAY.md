@@ -1,34 +1,15 @@
-# RUST CLIENT kayan yardımcı paneli
+# Android overlay ve oyun entegrasyonu durumu
 
-Yüzen düğme ve panel, Minecraft'ın üstünde çalışan ayrı bir Android sistem penceresidir. Minecraft'a çizilmez ve oyun sürecine erişmez.
+RUST CLIENT’ın önceki sürümünde `TYPE_APPLICATION_OVERLAY` kullanan, uygulama dışına çizilen bir kayan düğme ve panel vardı. Bu bir Minecraft-içi arayüz değildi: Minecraft renderer’ına, oyun durumuna veya oyun dokunuşlarına bağlanmıyordu. Paneldeki FPS, RUST CLIENT penceresinin kendi kare ölçümüydü; CPS sayacı yalnızca paneldeki kendi CPS alanına dokunmayı sayıyordu. Bunlar Minecraft ölçümü değildi.
 
-## İzin ve başlatma
+Bu genel overlay mimarisi mevcut sürümden kaldırıldı. Android manifestinde `SYSTEM_ALERT_WINDOW` veya foreground-service izni ve overlay service kaydı yoktur. Overlay düğmesi, izin akışı, panel ve modül/HUD/performance/kontrol ekranları uygulama arayüzünden çıkarılmıştır. Uygulama Minecraft’ı Android’in normal launcher intent’iyle açar; başka uygulamaların üzerinde RUST CLIENT penceresi göstermez.
 
-Overlay varsayılan olarak kapalıdır. Açılırken kullanıcıya `SYSTEM_ALERT_WINDOW` özel izninin amacı açıklanır ve Android ayarlarına yönlendirilir. Geri dönüldüğünde izin yeniden kontrol edilir. İzin verilmezse düğme gösterilmez; Minecraft'ı başlatma işlevi yine kullanılabilir.
+## Gerçek entegrasyon sınırı
 
-Minecraft başlatma düğmesine kullanıcı uygulama görünürken basar. Overlay tercih edilmiş ve izni verilmişse servis önce başlatılmaya çalışılır, ardından Minecraft Android'in herkese açık başlatma intent'iyle açılır. Android foreground service veya pencere oluşturmayı reddederse oyun başlatma akışı overlay'e bağlı değildir; oyun overlay olmadan da açılabilir. Android 15 ve üretici yazılımı kısıtları nedeniyle overlay her cihazda garanti edilemez.
+Android uygulamaları sandbox sınırıyla ayrıdır. Bir uygulamanın başka uygulamayı launcher intent’iyle açması, oyunun renderer’ına veya belleğine erişim vermez. Paket adını ya da önde olan uygulamayı izleyerek overlay’i yalnız Minecraft açıkken göstermek de gerçek oyun-içi entegrasyon oluşturmaz.
 
-Android 13+ bildirim izni foreground service bildirimi için istenebilir. Bu bildirim Android'in servis görünürlüğü kuralının bir parçasıdır. İzin/servis kısıtları için uygulamanın *Ayarlar → Kayan arayüz* açıklamasına bakın.
+Microsoft’un Bedrock Add-On ve Script API yolları bazı oyuncu/dünya verileri, olaylar, HUD metin/görünürlük işlemleri ve diyalog formları sağlar. Genel amaçlı, sürekli çizilen ClickGUI/HUD veya resmî FPS sayacı doğrulanmış değildir; ping API’si deneysel olarak belgelenmiştir. Bu yolların Android’de hedeflenen oyun sürümü ve cihazlarla uyumu test edilmeden desteklenmiş sayılmaz. Atlas ve Flarial’ın Android özellikleri yayımlayıcı beyanı olarak raporlanmıştır; iç uygulama yöntemleri kamuya açık kaynaklardan doğrulanmamıştır.
 
-## Pencere ve dokunma davranışı
+Bu sürüm gerçek oyun-içi entegrasyon sunmaz. Bu nedenle sahte HUD, test amaçlı oyun değerleri veya oyun-içi modül kontrolleri gösterilmez. Eski yapılandırma dosyalarında bulunan overlay etkinleştirme tercihi şema v2 geçişinde devre dışı bırakılır.
 
-| Pencere | Android davranışı |
-|---|---|
-| Düğme | `TYPE_APPLICATION_OVERLAY`, odak almayan küçük pencere. Boyutu, saydamlığı ve son konumu saklanır. |
-| Panel | Yalnızca açıkken oluşturulan kompakt Compose penceresi. Kapatma, geri tuşu ve dış alana dokunma desteklenir. |
-| Arka plan | Servis, Android'in gerektirdiği bildirimle çalışır; panel kapalıyken periyodik değer okuma döngüsü çalışmaz. |
-
-Düğme kendi sınırları dışındaki dokunuşları yakalamaz. Panel açıkken dış alanı kapatma için kullanılan scrim dokunuşu alır; oyun girişi enjekte edilmez. Düğme sürüklenebilir ve konumu döndürme/çözünürlük değişimlerinde normalize koordinatla saklanır. Gizlenen düğme uygulamanın overlay ayarlarından geri getirilebilir.
-
-## Gerçek ve desteklenmeyen veriler
-
-**RUST CLIENT içinde çalışanlar:** cihazın kendi sensör verisi, uygulamanın kendi frame ölçümü, yardımcı panelin CPS pedine yapılan dokunuşlar, HUD önizlemesi, düzen ve profil kaydı. Gyroscope ayarı cihaz sensörünü kullanabilir; Minecraft'a kontrol verisi uyguladığı anlamına gelmez.
-
-**Minecraft verisi olarak sunulmayanlar:** oyun içi FPS, koordinat, can, zırh, ping, tıklama ve render durumu. Android üçüncü taraf overlay'e bunları vermez. Bu verileri isteyen modüller `Unavailable` durumunda gösterilir; önizleme modülleri ise yalnızca uygulama içi ayarları saklar.
-
-## Bilinen sınırlamalar
-
-- OEM pil/arka plan yönetimi servisi durdurabilir; overlay kullanıcı izni ve cihaz politikalarına bağlıdır.
-- Overlay kilit ekranı veya sistem izin ekranının üzerinde gösterilemez.
-- Bölünmüş ekran ve serbest pencere düzeninde düğme ekran sınırlarına göre konumlanır.
-- Android 11+ fiziksel cihaz testi bu sürüm için yapılmamıştır; uygulamanın testleri build ortamındaki otomatik testlerdir.
+Kaynaklar ve ayrıntılı kanıt ayrımı: [Android Bedrock entegrasyon araştırması](ANDROID-INTEGRATION-RESEARCH.md).

@@ -27,8 +27,8 @@ android {
         applicationId = "com.aether.client"
         minSdk = 30
         targetSdk = 35
-        versionCode = (project.findProperty("rustclient.versionCode") as String?)?.toInt() ?: 5
-        versionName = (project.findProperty("rustclient.versionName") as String?) ?: "1.1.0"
+        versionCode = (project.findProperty("rustclient.versionCode") as String?)?.toInt() ?: 10
+        versionName = (project.findProperty("rustclient.versionName") as String?) ?: "1.2.0"
         resourceConfigurations += listOf("en", "tr")
         ndk {
             abiFilters += listOf("arm64-v8a")

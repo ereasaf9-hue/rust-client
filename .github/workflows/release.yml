@@ -35,7 +35,7 @@ jobs:
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "signing=false" >> "$GITHUB_OUTPUT"
-          echo "::warning::Signing secrets are not configured. Add the release signing secrets in Settings > Secrets and variables > Actions. No APK was published."
+          echo "::warning::Signing secrets are not configured. Add the release signing secrets in Settings > Secrets and variables > Actions. Automated APK publishing is skipped."
           else
             echo "signing=true" >> "$GITHUB_OUTPUT"
           fi
@@ -101,11 +101,8 @@ jobs:
           VERSION_NAME: ${{ env.RELEASE_TAG }}
         run: |
           VERSION_NAME="${VERSION_NAME#v}"
-          VERSION_CODE=$(git rev-list --count HEAD)
-          if (( VERSION_CODE <= 4 )); then VERSION_CODE=5; fi
           ./gradlew assembleRelease \
             -Prustclient.versionName="$VERSION_NAME" \
-            -Prustclient.versionCode="$VERSION_CODE" \
             --stacktrace
 
       - name: Verify signature and contents
@@ -145,7 +142,7 @@ jobs:
           **Install:** download \`Rust-Client-arm64-v8a.apk\`, allow installation from this source when prompted, then open the app.
           **Verify:** \`sha256sum -c Rust-Client-arm64-v8a.apk.sha256\`
 
-          RUST CLIENT is an Android companion app. It cannot read or modify Minecraft's internal game state, and it never asks for Microsoft passwords. The floating panel is a separate Android window, not an in-game renderer.
+          RUST CLIENT is an Android launcher companion for Minecraft Bedrock. This release does not provide an in-game button, ClickGUI, HUD, or general Android overlay and cannot read or modify Minecraft's internal game state. It never asks for Microsoft passwords.
           EOF
           )
           if gh release view "$TAG" >/dev/null 2>&1; then

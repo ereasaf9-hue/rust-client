@@ -13,7 +13,7 @@ import kotlinx.serialization.json.JsonElement
  */
 @Serializable
 data class AetherConfig(
-    val schemaVersion: Int = 1,
+    val schemaVersion: Int = 2,
     val activeProfile: String = "default",
     val general: GeneralSettings = GeneralSettings(),
     val appearance: Appearance = Appearance(),

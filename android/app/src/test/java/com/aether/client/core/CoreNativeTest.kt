@@ -40,7 +40,7 @@ class CoreNativeTest {
     fun versionMatchesSchema() {
         val version = core.version()
         assertEquals("1.1.0", version.core)
-        assertEquals(1, version.schema)
+        assertEquals(2, version.schema)
         assertNotNull(version.build)
     }
 
@@ -48,7 +48,7 @@ class CoreNativeTest {
     fun initCreatesConfigFile() {
         assertTrue(File(dir, "config/config.json").exists())
         val load = core.load()
-        assertEquals(1, load.config.schemaVersion)
+        assertEquals(2, load.config.schemaVersion)
         assertEquals("default", load.config.activeProfile)
         assertEquals("#8B5CF6", load.config.appearance.accent)
     }
@@ -65,7 +65,7 @@ class CoreNativeTest {
         )
         core.save(updated)
         val loaded = core.load().config
-        assertEquals(updated, loaded)
+        assertEquals(updated.copy(overlay = updated.overlay.copy(enabled = false)), loaded)
     }
 
     @Test

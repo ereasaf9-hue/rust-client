@@ -142,12 +142,9 @@ enum class Compatibility { NOT_INSTALLED, SUPPORTED, BELOW_TARGET, UNKNOWN }
 
 enum class MinecraftLaunchFailure { NOT_INSTALLED, NO_LAUNCHER_ACTIVITY, SYSTEM_REJECTED }
 
-enum class OverlayStartStatus { NOT_REQUESTED, STARTED, PERMISSION_MISSING, FAILED }
-
 data class MinecraftLaunchResult(
     val launched: Boolean,
     val failure: MinecraftLaunchFailure? = null,
-    val overlayStatus: OverlayStartStatus = OverlayStartStatus.NOT_REQUESTED,
 )
 
 data class MinecraftInfo(

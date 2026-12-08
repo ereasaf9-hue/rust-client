@@ -1,10 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">RUST CLIENT</string>
-    <string name="overlay_channel_name">Yüzen arayüz</string>
-    <string name="overlay_channel_description">RUST CLIENT yüzen düğmesini diğer uygulamaların üzerinde kullanılabilir tutar.</string>
-    <string name="overlay_notification_title">RUST CLIENT arayüzü etkin</string>
-    <string name="overlay_notification_text">RUST CLIENT\'ı açmak için dokunun.</string>
-    <string name="overlay_notification_hidden">Yüzen düğme gizli. Yeniden göstermek için uygulamayı açın.</string>
-    <string name="overlay_action_stop">Durdur</string>
 </resources>

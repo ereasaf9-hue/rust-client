@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 use crate::hud::{HudElement, HudLayout};
 
 /// Current on-disk schema version. Bump when a migration step is added.
-pub const SCHEMA_VERSION: u32 = 1;
+pub const SCHEMA_VERSION: u32 = 2;
 
 const MAX_PROFILE_BYTES: u64 = 512 * 1024;
 const MAX_PROFILE_NAME: usize = 40;
@@ -194,6 +194,8 @@ impl Default for ControlSettings {
     }
 }
 
+/// Legacy fields retained only so existing v1 config files can be read safely.
+/// The Android application no longer creates a system overlay window.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(default)]
 pub struct OverlaySettings {
@@ -319,6 +321,9 @@ impl AetherConfig {
         o.position_x = clamp01(o.position_x, 0.04, 0.96);
         o.position_y = clamp01(o.position_y, 0.06, 0.94);
         o.panel_scale = clamp01(o.panel_scale, 0.85, 1.15);
+        // The former cross-app Android overlay is retired; imported or edited
+        // legacy settings must not reactivate it.
+        o.enabled = false;
 
         warnings.extend(self.hud.validate());
 
@@ -356,6 +361,12 @@ impl AetherConfig {
         // `#[serde(default)]` already supplies those, so only the tag changes.
         if self.schema_version < 1 {
             self.schema_version = 1;
+        }
+        // v1 -> v2 retires the separate Android system overlay. Keep its
+        // fields readable for compatibility, but never restore it as enabled.
+        if self.schema_version < 2 {
+            self.overlay.enabled = false;
+            self.schema_version = 2;
         }
         Ok(())
     }
@@ -696,7 +707,16 @@ mod tests {
         store.save(&cfg).unwrap();
         let loaded = store.load().unwrap();
         assert_eq!(loaded.appearance.accent, "#22C55E");
-        assert!(loaded.overlay.enabled);
+        assert!(!loaded.overlay.enabled);
+    }
+
+    #[test]
+    fn v1_overlay_configuration_migrates_to_inactive_legacy_state() {
+        let raw = r#"{"schema_version":1,"overlay":{"enabled":true,"button_size_dp":60.0}}"#;
+        let cfg = AetherConfig::from_json(raw).unwrap();
+        assert_eq!(cfg.schema_version, 2);
+        assert!(!cfg.overlay.enabled);
+        assert_eq!(cfg.overlay.button_size_dp, 60.0);
     }
 
     #[test]

@@ -2,7 +2,6 @@ package com.aether.client
 
 import android.app.Application
 import android.content.Context
-import android.os.Build
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,13 +30,10 @@ import com.aether.client.core.MinecraftProbe
 import com.aether.client.core.ModuleCatalog
 import com.aether.client.core.ModuleState
 import com.aether.client.core.NativeCpsCounter
-import com.aether.client.core.OverlayStartStatus
 import com.aether.client.core.PerformanceModes
 import com.aether.client.core.ReleaseInfo
 import com.aether.client.core.Strings
 import com.aether.client.core.UpdateChecker
-import com.aether.client.overlay.OverlayPermissions
-import com.aether.client.overlay.OverlayService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -84,8 +80,6 @@ class AetherViewModel(application: Application) : AndroidViewModel(application) 
         private set
 
     var coreVersion by mutableStateOf(CoreVersion())
-        private set
-    var overlayRunning by mutableStateOf(OverlayService.isRunning)
         private set
 
     private val frameMonitor = FrameMonitor()
@@ -287,9 +281,7 @@ class AetherViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun onVisible() {
-        frameMonitor.start()
         refreshMinecraft()
-        restartTelemetry()
     }
 
     fun onHidden() {
@@ -316,42 +308,8 @@ class AetherViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    // -------------------------------------------------------------- overlay
-
-    fun canDrawOverlays(): Boolean = OverlayPermissions.canDraw(getApplication())
-
-    fun startOverlay(): Boolean {
-        if (!canDrawOverlays()) return false
-        return runCatching {
-            OverlayService.start(getApplication())
-            overlayRunning = true
-            true
-        }.getOrElse {
-            overlayRunning = false
-            false
-        }
-    }
-
-    fun stopOverlay() {
-        OverlayService.stop(getApplication())
-        overlayRunning = false
-    }
-
-    fun syncOverlayState() {
-        overlayRunning = OverlayService.isRunning
-    }
-
     fun launchMinecraft(): MinecraftLaunchResult {
-        val overlayStatus = if (repo.config.value.overlay.enabled) {
-            when {
-                !canDrawOverlays() -> OverlayStartStatus.PERMISSION_MISSING
-                startOverlay() -> OverlayStartStatus.STARTED
-                else -> OverlayStartStatus.FAILED
-            }
-        } else {
-            OverlayStartStatus.NOT_REQUESTED
-        }
-        return MinecraftProbe.launch(getApplication()).copy(overlayStatus = overlayStatus)
+        return MinecraftProbe.launch(getApplication())
     }
 
     fun launchMessageKey(result: MinecraftLaunchResult): String = when {
@@ -360,9 +318,6 @@ class AetherViewModel(application: Application) : AndroidViewModel(application) 
             MinecraftLaunchFailure.NO_LAUNCHER_ACTIVITY -> "error.minecraft_no_launcher"
             MinecraftLaunchFailure.SYSTEM_REJECTED, null -> "error.launch_failed"
         }
-        result.overlayStatus == OverlayStartStatus.PERMISSION_MISSING -> "overlay.permission_missing"
-        result.overlayStatus == OverlayStartStatus.FAILED -> "overlay.start_failed"
-        result.overlayStatus == OverlayStartStatus.STARTED -> "home.launched_with_overlay"
         else -> "home.launched"
     }
 
@@ -395,9 +350,6 @@ class AetherViewModel(application: Application) : AndroidViewModel(application) 
             if (roundTrip?.isSuccess == true) "v${roundTrip.getOrNull()?.schemaVersion}" else "validation failed",
         )
 
-        val overlay = OverlayPermissions.canDraw(context)
-        checks += Diagnostic("overlay", "diag.overlay", overlay, if (overlay) "granted" else "not granted")
-
         val sensor = runCatching {
             val sm = context.getSystemService(Context.SENSOR_SERVICE) as android.hardware.SensorManager
             sm.getDefaultSensor(android.hardware.Sensor.TYPE_ROTATION_VECTOR) != null
@@ -413,11 +365,6 @@ class AetherViewModel(application: Application) : AndroidViewModel(application) 
             minecraft.installed,
             minecraft.version ?: "not installed",
         )
-
-        val notifications = Build.VERSION.SDK_INT < 33 ||
-            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
-            android.content.pm.PackageManager.PERMISSION_GRANTED
-        checks += Diagnostic("notifications", "diag.notifications", notifications, if (notifications) "ok" else "denied")
 
         val tr = runCatching { Localization.readAsset(context, "i18n/strings-tr.json") }.getOrDefault("{}")
         val en = runCatching { Localization.readAsset(context, "i18n/strings-en.json") }.getOrDefault("{}")

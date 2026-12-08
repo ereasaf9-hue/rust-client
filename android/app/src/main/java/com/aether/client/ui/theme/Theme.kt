@@ -14,13 +14,12 @@ import com.aether.client.core.Strings
 
 data class AetherDesign(
     val accent: Color,
-    val animations: Boolean,
     val glow: Boolean,
     val background: String,
 )
 
 val LocalDesign = staticCompositionLocalOf {
-    AetherDesign(AetherPalette.Primary, true, true, "midnight")
+    AetherDesign(AetherPalette.Primary, true, "midnight")
 }
 
 val LocalStrings = staticCompositionLocalOf { Strings.EMPTY }
@@ -65,7 +64,6 @@ fun AetherTheme(config: AetherConfig, strings: Strings, content: @Composable () 
         LocalConfig provides config,
         LocalDesign provides AetherDesign(
             accent = accent,
-            animations = config.appearance.reduceMotion.not() && config.general.animations,
             glow = config.appearance.showGlow,
             background = config.appearance.background,
         ),
