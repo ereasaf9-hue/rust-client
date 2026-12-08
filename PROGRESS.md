@@ -79,3 +79,17 @@ i18n:    519 keys in tr and en, identical sets
 ./scripts/build-rust.sh          # cross-compiles arm64-v8a
 cd android && ./gradlew assembleDebug
 ```
+
+## Release v1.0.0
+
+- Published: https://github.com/ereasaf9-hue/aether-client/releases/tag/v1.0.0
+- Asset: `Aether-Client-arm64-v8a.apk` (3,286,145 bytes, versionCode 4, versionName 1.0.0, minSdk 30,
+  targetSdk 35, ABI arm64-v8a), SHA-256
+  `c02ba9690b196e6db8a06cb0b70eb61a5083d9acb140b807fc60ab8f04b900c1`, plus `.sha256` file.
+- Signed with the Aether release key (`CN=Aether Client, O=Aether, C=TR`, certificate SHA-256
+  `b31bb745864baa85776f707dbf74959fae503b738dfc7ed60aad1fe2ebb9bd0a`); `apksigner verify` passes.
+- Verified APK contents: `classes.dex`, `lib/arm64-v8a/libaether.so` (501 KiB), overlay permissions
+  (`SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`), launcher activity
+  `com.aether.client.MainActivity`.
+- CI runs are queued behind the GitHub Actions backlog from the 7 Dec incident; the release workflow
+  detects the missing signing secrets and skips publishing instead of producing an unsigned APK.
