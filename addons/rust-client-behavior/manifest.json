@@ -1,0 +1,34 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "RUST CLIENT Behavior",
+    "description": "RUST CLIENT Bedrock Script API prototype",
+    "uuid": "c0d1b2a3-4e5f-6789-abcd-ef0123456789",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "d1e2f3a4-b5c6-7890-abcd-ef1234567890",
+      "version": [1, 0, 0]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "e2f3a4b5-c6d7-8901-abcd-ef2345678901",
+      "version": [1, 0, 0]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.0.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "RUST CLIENT Resource",
+    "description": "RUST CLIENT Bedrock prototype resource pack",
+    "uuid": "f3a4b5c6-d7e8-9012-abcd-ef3456789012",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "a4b5c6d7-e8f9-0123-abcd-ef4567890123",
+      "version": [1, 0, 0]
+    }
+  ]
+}
