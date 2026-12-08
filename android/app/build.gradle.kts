@@ -27,8 +27,8 @@ android {
         applicationId = "com.aether.client"
         minSdk = 30
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = (project.findProperty("aether.versionCode") as String?)?.toInt() ?: 1
+        versionName = (project.findProperty("aether.versionName") as String?) ?: "1.0.0"
         resourceConfigurations += listOf("en", "tr")
         ndk {
             abiFilters += listOf("arm64-v8a")
