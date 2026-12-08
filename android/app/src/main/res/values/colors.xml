@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="aether_background">#080610</color>
+    <color name="aether_background_secondary">#100B19</color>
+    <color name="aether_primary">#9333EA</color>
+    <color name="aether_surface">#171020</color>
+    <color name="aether_on_primary">#FFFFFF</color>
+    <color name="aether_muted">#81728F</color>
+    <color name="aether_success">#22C55E</color>
+    <color name="aether_error">#EF4444</color>
+    <color name="aether_launcher_bg">#0B0713</color>
+</resources>

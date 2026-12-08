@@ -1,0 +1,16 @@
+[package]
+name = "aether-jni"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "JNI surface between the Aether Client Android app and the Rust core."
+
+[lib]
+name = "aether"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+aether-core = { path = "../aether-core" }
+jni = { version = "0.21", default-features = false }
+serde_json = "1"

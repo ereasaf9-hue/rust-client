@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Aether Client</string>
+    <string name="overlay_channel_name">Yüzen arayüz</string>
+    <string name="overlay_channel_description">Aether yüzen düğmesini diğer uygulamaların üzerinde kullanılabilir tutar.</string>
+    <string name="overlay_notification_title">Aether arayüzü etkin</string>
+    <string name="overlay_notification_text">Aether Client\'ı açmak için dokunun.</string>
+    <string name="overlay_notification_hidden">Yüzen düğme gizli. Yeniden göstermek için uygulamayı açın.</string>
+    <string name="overlay_action_stop">Durdur</string>
+</resources>

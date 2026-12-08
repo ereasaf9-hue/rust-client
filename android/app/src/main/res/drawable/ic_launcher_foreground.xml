@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Aether spark: a four-point star with an orbiting accent ring. -->
+    <path
+        android:pathData="M54,18 C57.5,39.5 68.5,50.5 90,54 C68.5,57.5 57.5,68.5 54,90 C50.5,68.5 39.5,57.5 18,54 C39.5,50.5 50.5,39.5 54,18 Z">
+        <aapt:attr xmlns:aapt="http://schemas.android.com/aapt" name="android:fillColor">
+            <gradient
+                android:endColor="#C084FC"
+                android:endX="88"
+                android:endY="88"
+                android:startColor="#FFFFFF"
+                android:startX="20"
+                android:startY="20"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#9333EA"
+        android:fillAlpha="0.55"
+        android:pathData="M54,38 C55.6,48.4 59.6,52.4 70,54 C59.6,55.6 55.6,59.6 54,70 C52.4,59.6 48.4,55.6 38,54 C48.4,52.4 52.4,48.4 54,38 Z" />
+</vector>

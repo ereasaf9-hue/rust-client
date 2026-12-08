@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Aether Client</string>
+    <string name="overlay_channel_name">Floating overlay</string>
+    <string name="overlay_channel_description">Keeps the Aether floating button available over other apps.</string>
+    <string name="overlay_notification_title">Aether overlay is active</string>
+    <string name="overlay_notification_text">Tap to open Aether Client.</string>
+    <string name="overlay_notification_hidden">The floating button is hidden. Open the app to show it again.</string>
+    <string name="overlay_action_stop">Stop</string>
+</resources>
