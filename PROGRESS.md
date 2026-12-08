@@ -9,18 +9,19 @@ Depo: [ereasaf9-hue/rust-client](https://github.com/ereasaf9-hue/rust-client). B
 | Rust çekirdeği ve JNI | Yapılandırma/profil, HUD düzeni matematiği, yerel istatistik ve i18n çekirdeği tamamlandı. 38 core + 4 JNI testi geçti; fmt ve clippy temiz. |
 | Android/Compose | RUST CLIENT markası ve Home / Modules / Settings akışı hazır. 37 JVM testi geçti; lint, debug ve release build başarılı. |
 | Kayan panel | Android sistem penceresi ve foreground service uygulanmış; Android 11+ gerçek cihaz doğrulaması bekliyor. |
-| Dil | TR/EN, `tr` ve `az` sistem dili Türkçe; 523 anahtar ve 10 dinamik önek doğrulandı. |
-| v1.1.0 APK | Yerel imzalı ARM64 APK doğrulandı; GitHub'a push, Actions ve release yayını bekliyor. |
+| Dil | TR/EN; `tr` ve `az` sistem dili Türkçe. 523 anahtar ve 10 dinamik önek doğrulandı. |
+| GitHub CI | `main` push CI başarılı: Rust ve Android testleri, lint ve debug APK geçti. |
+| v1.1.0 Release | [Yayımlandı](https://github.com/ereasaf9-hue/rust-client/releases/tag/v1.1.0); imzalı APK ve SHA-256 varlığı indirip yeniden doğrulandı. |
 
-## v1.1.0 yerel build ve testleri
+## v1.1.0 build, test ve artefakt
 
 - `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings` ve `cargo test --workspace`: başarılı; 38 `aether-core` + 4 JNI testi geçti.
 - Android: `./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease -Prustclient.versionCode=9 -Prustclient.versionName=1.1.0 --stacktrace`: başarılı.
 - `python3 scripts/gen_strings.py` ve `python3 tools/check_i18n.py`: başarılı; TR/EN kataloglarında 523 anahtar, 10 dinamik önek.
-- APK: `dist/Rust-Client-arm64-v8a.apk`, 3.285.585 bayt; `com.aether.client`, versionCode 9, versionName 1.1.0, minSdk 30, targetSdk 35, ABI `arm64-v8a`.
-- APK içindeki `lib/arm64-v8a/libaether.so` bulundu. `apksigner verify` başarılı; sertifika SHA-256 `b31bb745864baa85776f707dbf74959fae503b738dfc7ed60aad1fe2ebb9bd0a`, önceki yayınla aynı.
-- APK SHA-256: `08d7312fe666c008f0e670f4b85df3e00edd48e1e2f8a112cf17c7e0e0e727f3`. Checksum dosyası `dist/Rust-Client-arm64-v8a.apk.sha256`.
-- Çalışma ağacında `git diff --check` temiz. GitHub'a henüz push/tag yapılmadı; Actions ve v1.1.0 Release doğrulaması bekliyor.
+- APK: `Rust-Client-arm64-v8a.apk`, 3.285.585 bayt; `com.aether.client`, versionCode 9, versionName 1.1.0, minSdk 30, targetSdk 35, ABI `arm64-v8a`.
+- APK içindeki `lib/arm64-v8a/libaether.so` bulundu. `apksigner verify` başarılı; sertifika SHA-256 `b31bb745864baa85776f707dbf74959fae503b738dfc7ed60aad1fe2ebb9bd0a`, önceki sürümle aynı.
+- Yayımlanan APK SHA-256: `08d7312fe666c008f0e670f4b85df3e00edd48e1e2f8a112cf17c7e0e0e727f3`. Release checksum'ı indirme sonrasında `sha256sum -c` ile doğrulandı.
+- [GitHub CI çalışması](https://github.com/ereasaf9-hue/rust-client/actions/runs/48023047495) başarılıdır. Release workflow çalışmasında (`48023936251`) keystore secret sağlanmadığından imzalı-build işi atlandı; aynı doğrulanmış yerel imzalı APK ve checksum GitHub Release'e elle yüklendi. Gelecek otomatik sürümler için `AETHER_KEYSTORE_BASE64`, `AETHER_KEYSTORE_PASSWORD`, `AETHER_KEY_ALIAS`, `AETHER_KEY_PASSWORD` depo Actions secrets içinde yapılandırılmalıdır.
 
 ## Mimari ve güvenlik kararları
 
@@ -35,6 +36,4 @@ Depo: [ereasaf9-hue/rust-client](https://github.com/ereasaf9-hue/rust-client). B
 
 Android 11+ gerçek cihaz veya emülatör üzerinde açılış, Minecraft başlatma, overlay/taşıma, panel etkileşimi, HUD, profil, dil ve servis duruşu test edilmedi. Android overlay özel izni gerekir; izin verilmezse Minecraft başlatma çalışır, yüzen panel kapalı kalır. Minecraft Bedrock 1.26.60+ yalnızca başlangıç uyumluluk hedefidir; test edilmemiş cihaz/sürüm uyumluluğu garanti edilmez. Atlas/Flarial karşılaştırması ve Android/Minecraft sınırları kaynaklarıyla [`docs/ANDROID-INTEGRATION-RESEARCH.md`](docs/ANDROID-INTEGRATION-RESEARCH.md) içinde belgelenmiştir.
 
-## Yayın geçmişi ve sonraki adım
-
-Önceki `v1.0.0` yayını korunmuştur: [RUST CLIENT deposundaki v1.0.0](https://github.com/ereasaf9-hue/rust-client/releases/tag/v1.0.0). Bu çalışma için sıradaki adım, doğrulanmış değişiklikleri `main` dalına push etmek, CI sonucunu kontrol etmek, sonra `v1.1.0` etiketli imzalı release'i üretip APK ve SHA-256 artefaktlarını doğrulamaktır. Başarısız build yayımlanmayacaktır.
+Önceki `v1.0.0` sürümü korunmuştur: [v1.0.0](https://github.com/ereasaf9-hue/rust-client/releases/tag/v1.0.0).
