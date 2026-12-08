@@ -70,6 +70,7 @@ import com.aether.client.ui.theme.AetherPalette
 import com.aether.client.ui.theme.LocalDesign
 import com.aether.client.ui.theme.LocalStrings
 import com.aether.client.ui.theme.withAlphaValue
+import java.util.Locale
 
 @Composable
 fun HomeScreen(vm: AetherViewModel, onNavigate: (String) -> Unit) {
@@ -277,7 +278,7 @@ fun HomeScreen(vm: AetherViewModel, onNavigate: (String) -> Unit) {
             )
             StatTile(
                 label = strings.t("home.temperature"),
-                value = String.format("%.1f", device.batteryTempC),
+                value = String.format(Locale.US, "%.1f", device.batteryTempC),
                 unit = "°C",
                 icon = Icons.Rounded.Thermostat,
                 tint = if (device.batteryTempC > 42) AetherPalette.Warning else AetherPalette.SoftViolet,

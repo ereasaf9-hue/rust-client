@@ -60,6 +60,7 @@ import com.aether.client.ui.theme.LocalDesign
 import com.aether.client.ui.theme.LocalStrings
 import kotlin.math.max
 import kotlin.math.roundToInt
+import java.util.Locale
 
 @Composable
 fun PerformanceScreen(vm: AetherViewModel) {
@@ -103,7 +104,7 @@ fun PerformanceScreen(vm: AetherViewModel) {
                 Spacer(Modifier.weight(1f))
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "${String.format("%.1f", frames.averageFrameMs)} ms",
+                        text = "${String.format(Locale.US, "%.1f", frames.averageFrameMs)} ms",
                         style = MaterialTheme.typography.titleMedium,
                         color = AetherPalette.TextSecondary,
                     )
@@ -119,7 +120,7 @@ fun PerformanceScreen(vm: AetherViewModel) {
             FrameGraph(frames.history, accent)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MiniStat(strings.t("performance.p99"), "${String.format("%.1f", frames.p99FrameMs)} ms", Modifier.weight(1f))
+                MiniStat(strings.t("performance.p99"), "${String.format(Locale.US, "%.1f", frames.p99FrameMs)} ms", Modifier.weight(1f))
                 MiniStat(strings.t("performance.min"), "${frames.min.roundToInt()}", Modifier.weight(1f))
                 MiniStat(strings.t("performance.frames"), "${frames.frames}", Modifier.weight(1f))
             }

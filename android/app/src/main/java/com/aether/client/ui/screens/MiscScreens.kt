@@ -806,6 +806,7 @@ fun AboutScreen(vm: AetherViewModel, onBack: () -> Unit) {
     val strings = LocalStrings.current
     val context = LocalContext.current
     val accent = LocalDesign.current.accent
+    val device by vm.device.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize()) {
         com.aether.client.ui.components.AetherTopBar(
@@ -839,7 +840,7 @@ fun AboutScreen(vm: AetherViewModel, onBack: () -> Unit) {
             AetherCard {
                 SettingRow(strings.t("about.engine"), trailing = { ValueBadge("Rust ${vm.coreVersion.core}") })
                 SettingRow(strings.t("about.schema"), trailing = { ValueBadge("v${vm.coreVersion.schema}") })
-                SettingRow(strings.t("about.platform"), trailing = { ValueBadge("Android ${vm.device.value.androidRelease}") })
+                SettingRow(strings.t("about.platform"), trailing = { ValueBadge("Android ${device.androidRelease}") })
                 SettingRow(strings.t("about.abi"), trailing = { ValueBadge("arm64-v8a") })
             }
 

@@ -67,6 +67,7 @@ import com.aether.client.ui.theme.LocalStrings
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import java.util.Locale
 
 @Composable
 fun ControlsScreen(vm: AetherViewModel, onBack: () -> Unit, onOpenGyro: () -> Unit, onOpenHotbar: () -> Unit, onOpenProfiles: () -> Unit) {
@@ -319,9 +320,9 @@ fun GyroscopeScreen(vm: AetherViewModel, onBack: () -> Unit) {
                     }
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AxisValue("PITCH", String.format("%.1f°", pitch - offsetPitch), Modifier.weight(1f))
-                        AxisValue("ROLL", String.format("%.1f°", roll - offsetRoll), Modifier.weight(1f))
-                        AxisValue("YAW", String.format("%.1f°", yaw), Modifier.weight(1f))
+                        AxisValue("PITCH", String.format(Locale.US, "%.1f°", pitch - offsetPitch), Modifier.weight(1f))
+                        AxisValue("ROLL", String.format(Locale.US, "%.1f°", roll - offsetRoll), Modifier.weight(1f))
+                        AxisValue("YAW", String.format(Locale.US, "%.1f°", yaw), Modifier.weight(1f))
                     }
                 }
             }
