@@ -11,7 +11,8 @@ Depo: [ereasaf9-hue/rust-client](https://github.com/ereasaf9-hue/rust-client). B
 | Minecraft entegrasyonu | Bu sürümde yok. Uygulama Minecraft’ı standart Android launcher intent’iyle açar; oyun-içi düğme, ClickGUI, HUD veya oyun metriği sunmaz. |
 | Genel overlay | Kayan düğme/panel, izin akışı, foreground service ve manifest kayıtları kaldırıldı. Şema v2 eski overlay tercihini kapalıya dönüştürür. |
 | Yerelleştirme | Türkçe/İngilizce kataloglar; 471 anahtar ve 1 dinamik önek doğrulandı. |
-| v1.2.0 APK | Yerel olarak imzalı APK üretildi ve doğrulandı. GitHub’a push ve Release yayını bu günlük güncellenirken henüz bekliyor. |
+| v1.2.0 Release | [Yayımlandı](https://github.com/ereasaf9-hue/rust-client/releases/tag/v1.2.0); imzalı APK ve SHA-256 varlığı indirip yeniden doğrulandı. Etiket commit `55111be` üzerindedir. |
+| GitHub CI | Kod commit’i `55111be` için [CI çalışması 48032156122](https://github.com/ereasaf9-hue/rust-client/actions/runs/48032156122) başarılıdır. |
 | Cihaz doğrulaması | Android cihaz/emülatör bağlı değil (`adb` mevcut değil). Gerçek cihaz ve Minecraft-içi davranış test edilmedi. |
 
 ## v1.2.0 test, build ve artefakt
@@ -22,7 +23,9 @@ Rust doğrulaması (`cargo fmt --check`, `cargo clippy --workspace --all-targets
 
 İmzalı APK [`dist/release-v1.2.0/Rust-Client-arm64-v8a.apk`](dist/release-v1.2.0/Rust-Client-arm64-v8a.apk) konumundadır. Boyutu 2.692.945 bayttır; paket `com.aether.client`, versionCode 10, versionName 1.2.0, minSdk 30, targetSdk 35 ve ABI `arm64-v8a` değerlerine sahiptir. İçinde `lib/arm64-v8a/libaether.so` bulunur. `apksigner verify` başarılıdır. Sertifika SHA-256 `b31bb745864baa85776f707dbf74959fae503b738dfc7ed60aad1fe2ebb9bd0a`; yayımlanmış v1.1.0 APK’sının sertifika parmak iziyle eşleşir.
 
-APK SHA-256 değeri `f2b3c972a7763677ca2c81e8a4e8506620fe7006646deb49544836ea1d927b8e` olup [`dist/release-v1.2.0/Rust-Client-arm64-v8a.apk.sha256`](dist/release-v1.2.0/Rust-Client-arm64-v8a.apk.sha256) içinde kayıtlıdır ve `sha256sum -c` ile doğrulanmıştır. Eski `dist/Rust-Client-arm64-v8a.apk.sha256` dosyasına dokunulmadı. Bu kaydın oluşturulduğu anda kod commit/push ve GitHub Release işlemi henüz tamamlanmamıştı.
+APK SHA-256 değeri `f2b3c972a7763677ca2c81e8a4e8506620fe7006646deb49544836ea1d927b8e` olup [`dist/release-v1.2.0/Rust-Client-arm64-v8a.apk.sha256`](dist/release-v1.2.0/Rust-Client-arm64-v8a.apk.sha256) içinde kayıtlıdır ve `sha256sum -c` ile doğrulanmıştır. GitHub Release’ten indirilen APK checksum kontrolünü geçti, yerel APK ile byte-byte eşleşti ve aynı sertifika parmak iziyle imzalı bulundu. Eski `dist/Rust-Client-arm64-v8a.apk.sha256` dosyasına dokunulmadı.
+
+GitHub Release workflow’u (`48032706054`) başarıyla sona erdi; ancak depo Actions imza sırları mevcut olmadığından “Build and publish signed APK” işi atlandı. Bu nedenle doğrulanmış yerel imzalı APK ve checksum v1.2.0 Release’ine elle yüklendi. Bu yayının otomatik tekrarı için `AETHER_KEYSTORE_BASE64`, `AETHER_KEYSTORE_PASSWORD`, `AETHER_KEY_ALIAS` ve `AETHER_KEY_PASSWORD` GitHub Actions secrets olarak tanımlanmalıdır.
 
 ## Mimari ve ürün sınırı
 
@@ -34,12 +37,10 @@ Android ayar ekranında yalnızca gerçekten uygulanan görünüm tercihleri ve 
 
 Root, imza/DRM/lisans atlatma veya yetkisiz süreç enjeksiyonu kullanılmaz; Microsoft parolası istenmez ve oyun dosyaları değiştirilmez/dağıtılmaz.
 
-## Doğrulama sınırları ve bekleyen işler
+## Doğrulama sınırları ve kalan işler
 
 Android SDK build/test ortamı gerçek cihaz değildir. `adb` bulunmadığından Android 11+ cihazda açılış, Minecraft’ın gerçekten başlaması, dokunma/yaşam döngüsü veya cihaz uyumluluğu test edilmedi.
 
 Minecraft içi entegrasyon bu sürümün kapsamına dahil değildir; bu yüzden oyun-içi buton, ClickGUI, HUD, FPS/CPS veya başka oyun verisi için destek iddiası yoktur. Başka uygulamalarda overlay görünmediği sonucu da oyun testiyle kanıtlanmış değildir; manifest/uygulama yüzeyi genel overlay’i kaldıracak şekilde kontrol edilmiştir. Microsoft Bedrock Add-On/Script API olası gelecek araştırma alanıdır; bu depoda entegrasyon yoktur ve özellik/Android sürüm uyumluluğu hedef cihaz ve oyun sürümünde ayrıca doğrulanmalıdır.
-
-Kalan yayın adımı: doğrulanmış kaynak değişikliklerini `main` dalına push etmek, v1.2.0 etiketini ve imzalı APK/checksum’ı GitHub Release’te yayımlamak, ardından bu günlükte bağlantı ve CI durumunu kaydetmek.
 
 Önceki sürüm korunmuştur: [v1.1.0 Release](https://github.com/ereasaf9-hue/rust-client/releases/tag/v1.1.0).
