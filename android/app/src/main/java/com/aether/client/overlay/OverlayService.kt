@@ -78,7 +78,7 @@ import com.aether.client.core.FrameMonitor
 import com.aether.client.core.Localization
 import com.aether.client.core.NativeCpsCounter
 import com.aether.client.core.Strings
-import com.aether.client.ui.components.AetherLogo
+import com.aether.client.ui.components.RustClientLogo
 import com.aether.client.ui.components.AetherSwitch
 import com.aether.client.ui.components.PrimaryButton
 import com.aether.client.ui.theme.AetherPalette
@@ -154,7 +154,10 @@ class OverlayService : Service(), FloatingButtonView.Listener {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForegroundSafely()
+        if (!startForegroundSafely()) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (!OverlayPermissions.canDraw(this)) {
             stopSelf()
             return START_NOT_STICKY
@@ -163,7 +166,7 @@ class OverlayService : Service(), FloatingButtonView.Listener {
         return START_NOT_STICKY
     }
 
-    private fun startForegroundSafely() {
+    private fun startForegroundSafely(): Boolean {
         val openIntent = PendingIntent.getActivity(
             this,
             0,
@@ -177,7 +180,7 @@ class OverlayService : Service(), FloatingButtonView.Listener {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_aether_mark)
+            .setSmallIcon(R.drawable.ic_rust_client_mark)
             .setContentTitle(getString(R.string.overlay_notification_title))
             .setContentText(getString(R.string.overlay_notification_text))
             .setContentIntent(openIntent)
@@ -199,9 +202,11 @@ class OverlayService : Service(), FloatingButtonView.Listener {
             } else {
                 startForeground(NOTIFICATION_ID, notification)
             }
+            return true
         } catch (t: Throwable) {
-            // Android 12+ can refuse FGS start from the background; the button
-            // still works while the service is alive.
+            // Never keep a non-foreground overlay service alive after Android
+            // rejects the required foreground-service start.
+            return false
         }
     }
 
@@ -502,12 +507,12 @@ private fun OverlayPanel(
     ) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                AetherLogo(size = 24.dp)
+                RustClientLogo(size = 24.dp)
                 Spacer(Modifier.width(9.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "AETHER",
-                        fontSize = 12.sp,
+                        "RUST CLIENT",
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 2.sp,
                         color = AetherPalette.TextPrimary,
@@ -634,4 +639,3 @@ private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier = Mod
         Text(label, fontSize = 8.sp, color = AetherPalette.TextMuted, maxLines = 1)
     }
 }
-

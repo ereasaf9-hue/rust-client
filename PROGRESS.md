@@ -1,101 +1,40 @@
-# Aether Client — Development Log
+# RUST CLIENT — Geliştirme Günlüğü
 
-Living document, updated as phases complete. Repository: `ereasaf9-hue/aether-client`.
+Depo: [ereasaf9-hue/rust-client](https://github.com/ereasaf9-hue/rust-client). Bu günlük her sürümde gerçek test/build sonuçlarıyla güncellenir.
 
-## Status
+## Durum
 
-| Area | State |
+| Alan | Durum |
 |---|---|
-| Rust core (config, HUD math, stats, i18n) | Done — 38 unit tests, clippy clean, rustfmt clean |
-| JNI bridge (JSON envelopes, stateful handles) | Done — 4 contract tests (snake_case keys, envelopes) |
-| Kotlin/Compose app (20 screens, design system) | Done — compiles, 37 JVM tests |
-| Floating overlay (service, button, Compose panel) | Implemented — needs on-device verification |
-| Localization (tr/en catalogs, tr/az detection) | Done — 519 keys, parity + placeholder checks in CI |
-| Debug APK | Builds (58 MB, unminified) |
-| Release APK (R8) | Builds and signs — 3.3 MB |
-| GitHub Actions CI + signed releases | Written, awaiting first run |
-| Release v1.0.0 | Pending |
+| Rust çekirdeği ve JNI | Yapılandırma/profil, HUD düzeni matematiği, yerel istatistik ve i18n çekirdeği tamamlandı. 38 core + 4 JNI testi geçti; fmt ve clippy temiz. |
+| Android/Compose | RUST CLIENT markası ve Home / Modules / Settings akışı hazır. 37 JVM testi geçti; lint, debug ve release build başarılı. |
+| Kayan panel | Android sistem penceresi ve foreground service uygulanmış; Android 11+ gerçek cihaz doğrulaması bekliyor. |
+| Dil | TR/EN, `tr` ve `az` sistem dili Türkçe; 523 anahtar ve 10 dinamik önek doğrulandı. |
+| v1.1.0 APK | Yerel imzalı ARM64 APK doğrulandı; GitHub'a push, Actions ve release yayını bekliyor. |
 
-## Build and test results
+## v1.1.0 yerel build ve testleri
 
-```
-rust:    cargo test --workspace                  42 passed
-         cargo clippy --workspace --all-targets  clean (-D warnings)
-         cargo fmt --check                       clean
-android: ./gradlew testDebugUnitTest             37 passed
-         ./gradlew assembleDebug                  app-debug.apk
-         ./gradlew assembleRelease                app-release.apk, 3.29 MB, signed
-native:  libaether.so 501 KiB (budget 4 MiB)
-i18n:    519 keys in tr and en, identical sets
-```
+- `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings` ve `cargo test --workspace`: başarılı; 38 `aether-core` + 4 JNI testi geçti.
+- Android: `./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease -Prustclient.versionCode=9 -Prustclient.versionName=1.1.0 --stacktrace`: başarılı.
+- `python3 scripts/gen_strings.py` ve `python3 tools/check_i18n.py`: başarılı; TR/EN kataloglarında 523 anahtar, 10 dinamik önek.
+- APK: `dist/Rust-Client-arm64-v8a.apk`, 3.285.585 bayt; `com.aether.client`, versionCode 9, versionName 1.1.0, minSdk 30, targetSdk 35, ABI `arm64-v8a`.
+- APK içindeki `lib/arm64-v8a/libaether.so` bulundu. `apksigner verify` başarılı; sertifika SHA-256 `b31bb745864baa85776f707dbf74959fae503b738dfc7ed60aad1fe2ebb9bd0a`, önceki yayınla aynı.
+- APK SHA-256: `08d7312fe666c008f0e670f4b85df3e00edd48e1e2f8a112cf17c7e0e0e727f3`. Checksum dosyası `dist/Rust-Client-arm64-v8a.apk.sha256`.
+- Çalışma ağacında `git diff --check` temiz. GitHub'a henüz push/tag yapılmadı; Actions ve v1.1.0 Release doğrulaması bekliyor.
 
-## Architectural decisions
+## Mimari ve güvenlik kararları
 
-- **No game injection.** Android forbids injecting code into another signed app's process, and the
-  brief forbids bypassing sandboxing/DRM. Aether is an honest companion: it detects Minecraft, launches
-  it through its launcher intent, shows a floating overlay, stores HUD layouts and profiles, and
-  measures its *own* frame pacing plus system resources. Modules needing game data are `UNAVAILABLE`
-  with a reason instead of fake values.
-- **Rust owns** configuration (versioned schema, migration, atomic save, backup recovery, profiles),
-  HUD layout math (clamp, snap, guides, layers), statistics (ring buffers for frame times and CPS) and
-  locale resolution + string catalog merging.
-- **JNI discipline:** config/profile operations are one JSON call per user action; per-frame stats use
-  a stateful `u64` handle and return primitives, so a 120 Hz loop never allocates or serializes.
-- **Kotlin mirrors Rust** with `JsonNamingStrategy.SnakeCase`; a Rust-side test asserts every snapshot
-  key is snake_case, because a camelCase key would silently fall back to a Kotlin default.
-- **Compose** for all app UI; the floating button is a plain `View` (zero allocation per frame), the
-  panel is a ComposeView created only while open.
-- **Config persistence** is debounced 250 ms on `Dispatchers.IO`; overlay service and activity share one
-  `ConfigRepository` StateFlow, so there is no polling or broadcast sync.
-- **Cross-compilation** uses Rust's bundled LLD with the NDK sysroot instead of the NDK clang driver,
-  because the NDK ships x86_64 host binaries only and this build machine is arm64.
+- Rust; sürümlü config ve profil işlemleri, veri doğrulama, HUD düzeni matematiği, cihaz istatistikleri ve yerelleştirme çözümlemesinin sahibidir. Kotlin; Activity/lifecycle, Compose UI, Minecraft launcher intent'i, izin/foreground-service ve JNI bağlantısını yönetir.
+- `com.aether.client` Android applicationId'si ve JNI teknik adları eski kurulumlara imzalı güncelleme olanağını korumak için değiştirilmedi; kullanıcıya görünen marka RUST CLIENT'tir.
+- Minecraft kuruluysa Android launcher intent'i çağrılır. Kurulu değil, launcher etkinliği yok veya Android açmayı reddetti durumları ayrı mesajlanır. Overlay servis hatası Minecraft başlatımını engellemez.
+- Yüzen panel ayrı Android sistem penceresidir; Minecraft içine çizim yapmaz, oyun belleği/dokunma girdisi/verisine erişmez. HUD düzeni uygulama içinde saklanan önizlemedir. Oyun içi FPS, koordinat, can, zırh, ping ve benzeri değerler uydurulmaz.
+- Gyroscope gerçek cihaz sensörünü okuyabilir; veriyi Minecraft kontrolüne uygulamaz. CPS yalnızca RUST CLIENT'in kendi kontrolüne dokunuşları sayar.
+- Microsoft parolası toplanmaz; oyun dosyaları değiştirilmez veya dağıtılmaz; root, imza/DRM atlatma ya da süreç enjeksiyonu yoktur.
 
-## Bugs found by tests (fixed)
+## Bilinen doğrulama sınırları
 
-- `nativeVersion` returned a bare payload while Kotlin expected an envelope — every version read failed.
-- Frame/CPS snapshots used camelCase keys while Kotlin decodes snake_case — jank ratio, p99 and
-  average frame time silently read as 0.
-- `min_fps` returned the *maximum* instantaneous frame rate.
-- The CPS window used saturating subtraction, so taps at the start of a session were dropped.
-- Deleting the active profile left the app pointing at a missing file.
-- `saveProfile` decoding expected a string but received `{"name": ...}`.
-- Exporting right after an edit exported the stale on-disk configuration.
-- Turkish catalog was used alone, so any missing translation rendered as a raw key.
+Android 11+ gerçek cihaz veya emülatör üzerinde açılış, Minecraft başlatma, overlay/taşıma, panel etkileşimi, HUD, profil, dil ve servis duruşu test edilmedi. Android overlay özel izni gerekir; izin verilmezse Minecraft başlatma çalışır, yüzen panel kapalı kalır. Minecraft Bedrock 1.26.60+ yalnızca başlangıç uyumluluk hedefidir; test edilmemiş cihaz/sürüm uyumluluğu garanti edilmez. Atlas/Flarial karşılaştırması ve Android/Minecraft sınırları kaynaklarıyla [`docs/ANDROID-INTEGRATION-RESEARCH.md`](docs/ANDROID-INTEGRATION-RESEARCH.md) içinde belgelenmiştir.
 
-## Known limitations (by design)
+## Yayın geçmişi ve sonraki adım
 
-- Minecraft's internal FPS, coordinates, health, armor, ping and player heading are not readable from
-  a third-party Android process; those modules show an explicit reason instead of a fake value.
-- Touch sensitivity, hotbar and crosshair settings are stored in Aether profiles but cannot be applied
-  to the game process.
-- The overlay requires `SYSTEM_ALERT_WINDOW`; without it the UI explains the limitation.
-- Microsoft/Xbox sign-in is not implemented; no passwords are collected.
-- No emulator was available in the build environment (no KVM, no arm64 emulator package), so runtime
-  behaviour on a device is verified by the user's first install rather than by an automated UI test.
-
-## Build
-
-```sh
-./scripts/build-rust.sh          # cross-compiles arm64-v8a
-cd android && ./gradlew assembleDebug
-```
-
-## Release v1.0.0
-
-- Published: https://github.com/ereasaf9-hue/aether-client/releases/tag/v1.0.0
-- Asset: `Aether-Client-arm64-v8a.apk` (3,286,145 bytes, versionCode 4, versionName 1.0.0, minSdk 30,
-  targetSdk 35, ABI arm64-v8a), SHA-256
-  `c02ba9690b196e6db8a06cb0b70eb61a5083d9acb140b807fc60ab8f04b900c1`, plus `.sha256` file.
-- Signed with the Aether release key (`CN=Aether Client, O=Aether, C=TR`, certificate SHA-256
-  `b31bb745864baa85776f707dbf74959fae503b738dfc7ed60aad1fe2ebb9bd0a`); `apksigner verify` passes.
-- Verified APK contents: `classes.dex`, `lib/arm64-v8a/libaether.so` (501 KiB), overlay permissions
-  (`SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`), launcher activity
-  `com.aether.client.MainActivity`.
-- CI runs are queued behind the GitHub Actions backlog from the 7 Dec incident; the release workflow
-  detects the missing signing secrets and skips publishing instead of producing an unsigned APK.
-- CI diagnosis (2026-12-08 04:20 UTC): both workflows stay `queued` for 30+ minutes with job labels
-  `ubuntu-latest` and no assigned runner, while GitHub's status page reports Actions operational. The
-  account (created 2026-11-22) is not being granted hosted runners — this is an account-side
-  restriction (new-account review / billing), not a workflow defect. Workflows remain valid and will
-  run unchanged once GitHub provisions runners; `v1.0.0` was therefore published from the locally
-  signed, verified APK.
+Önceki `v1.0.0` yayını korunmuştur: [RUST CLIENT deposundaki v1.0.0](https://github.com/ereasaf9-hue/rust-client/releases/tag/v1.0.0). Bu çalışma için sıradaki adım, doğrulanmış değişiklikleri `main` dalına push etmek, CI sonucunu kontrol etmek, sonra `v1.1.0` etiketli imzalı release'i üretip APK ve SHA-256 artefaktlarını doğrulamaktır. Başarısız build yayımlanmayacaktır.

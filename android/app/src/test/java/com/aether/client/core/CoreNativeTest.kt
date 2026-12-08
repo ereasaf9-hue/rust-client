@@ -39,7 +39,7 @@ class CoreNativeTest {
     @Test
     fun versionMatchesSchema() {
         val version = core.version()
-        assertEquals("1.0.0", version.core)
+        assertEquals("1.1.0", version.core)
         assertEquals(1, version.schema)
         assertNotNull(version.build)
     }
@@ -50,7 +50,7 @@ class CoreNativeTest {
         val load = core.load()
         assertEquals(1, load.config.schemaVersion)
         assertEquals("default", load.config.activeProfile)
-        assertEquals("#9333EA", load.config.appearance.accent)
+        assertEquals("#8B5CF6", load.config.appearance.accent)
     }
 
     @Test

@@ -22,7 +22,7 @@ data class ReleaseInfo(
  */
 object UpdateChecker {
 
-    const val REPO = "ereasaf9-hue/aether-client"
+    const val REPO = "ereasaf9-hue/rust-client"
     private const val API = "https://api.github.com/repos/$REPO/releases/latest"
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -33,7 +33,7 @@ object UpdateChecker {
             connectTimeout = 8_000
             readTimeout = 8_000
             setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "AetherClient-Android")
+            setRequestProperty("User-Agent", "RustClient-Android")
         }
         try {
             if (connection.responseCode != 200) {

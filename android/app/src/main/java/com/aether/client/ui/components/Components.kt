@@ -60,6 +60,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -133,37 +134,39 @@ fun AetherBackground(modifier: Modifier = Modifier, content: @Composable BoxScop
 // ---------------------------------------------------------------------------
 
 @Composable
-fun AetherLogo(size: Dp = 40.dp, tint: Color = Color.White, modifier: Modifier = Modifier) {
+fun RustClientLogo(size: Dp = 40.dp, tint: Color = Color.White, modifier: Modifier = Modifier) {
     val accent = LocalDesign.current.accent
     Canvas(modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
-        val cx = w / 2f
-        val cy = h / 2f
-        val outer = w * 0.46f
-        val inner = w * 0.075f
-
-        val star = Path().apply {
-            moveTo(cx, cy - outer)
-            cubicTo(cx + inner, cy - inner, cx + inner, cy - inner, cx + outer, cy)
-            cubicTo(cx + inner, cy + inner, cx + inner, cy + inner, cx, cy + outer)
-            cubicTo(cx - inner, cy + inner, cx - inner, cy + inner, cx - outer, cy)
-            cubicTo(cx - inner, cy - inner, cx - inner, cy - inner, cx, cy - outer)
+        val scale = w / 108f
+        val mark = Path().apply {
+            moveTo(26f * scale, 18f * scale)
+            lineTo(61f * scale, 18f * scale)
+            cubicTo(81f * scale, 18f * scale, 92f * scale, 28f * scale, 92f * scale, 45f * scale)
+            cubicTo(92f * scale, 58f * scale, 85f * scale, 67f * scale, 72f * scale, 71f * scale)
+            lineTo(94f * scale, 90f * scale)
+            lineTo(68f * scale, 90f * scale)
+            lineTo(49f * scale, 73f * scale)
+            lineTo(45f * scale, 73f * scale)
+            lineTo(45f * scale, 90f * scale)
+            lineTo(26f * scale, 90f * scale)
             close()
         }
-        drawPath(
-            path = star,
-            brush = Brush.linearGradient(
-                colors = listOf(tint, accent.copy(alpha = 0.85f)),
-                start = Offset(0f, 0f),
-                end = Offset(w, h),
-            ),
-        )
-        drawCircle(
-            color = accent.copy(alpha = 0.45f),
-            radius = w * 0.30f,
-            center = Offset(cx, cy),
-            style = Stroke(width = w * 0.028f),
+        val counter = Path().apply {
+            moveTo(45f * scale, 34f * scale)
+            lineTo(60f * scale, 34f * scale)
+            cubicTo(68f * scale, 34f * scale, 73f * scale, 37f * scale, 73f * scale, 45f * scale)
+            cubicTo(73f * scale, 53f * scale, 68f * scale, 57f * scale, 60f * scale, 57f * scale)
+            lineTo(45f * scale, 57f * scale)
+            close()
+        }
+        drawPath(path = Path.combine(PathOperation.Difference, mark, counter), color = tint)
+        drawLine(
+            color = accent,
+            start = Offset(26f * scale, 99f * scale),
+            end = Offset(83f * scale, 99f * scale),
+            strokeWidth = 4f * scale,
         )
     }
 }
@@ -800,7 +803,7 @@ fun EmptyState(
             if (icon != null) {
                 Icon(icon, contentDescription = null, tint = AetherPalette.TextMuted, modifier = Modifier.size(26.dp))
             } else {
-                AetherLogo(size = 30.dp, tint = AetherPalette.TextMuted)
+                RustClientLogo(size = 30.dp, tint = AetherPalette.TextMuted)
             }
         }
         Spacer(Modifier.height(16.dp))

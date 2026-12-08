@@ -1,56 +1,35 @@
-# Aether Client — Privacy Policy
+# RUST CLIENT — Gizlilik Politikası
 
-Last updated: 2026-12-08
+Son güncelleme: 8 Aralık 2026
 
-Aether Client is a local-first Android companion app. This document describes exactly what it stores,
-what leaves the device, and what it never does.
+RUST CLIENT, Android için yerel öncelikli bir yardımcı uygulamadır. Ayarlar ve profiller uygulamanın özel alanında saklanır.
 
-## Data stored on your device
+## Cihazda saklananlar
 
-| Data | Location | Purpose | Leaves device? |
-|---|---|---|---|
-| Settings, HUD layout, module settings, overlay position | App-private storage (`config.json`, `profiles/*.json`) | Restore your setup | No |
-| Backups of the previous configuration | App-private storage (`config.backup.json`) | Recover from a corrupt write | No |
-| Nothing else | — | — | — |
+- Uygulama ayarları, HUD önizleme düzeni, modül tercihleri ve yüzen düğmenin konumu: `config.json` ve yerel profil dosyaları.
+- Önceki yapılandırmanın yedeği: `config.backup.json`.
+- Uygulama bunları bir hesaba veya uzak sunucuya yüklemez.
 
-There are no accounts, no sign-in, no advertising identifiers, no analytics SDK and no crash-reporting
-SDK. The app does not request contacts, location, storage, camera, microphone or usage-access
-permissions.
+Uygulamada hesap girişi, reklam kimliği, analitik SDK'sı veya çökme raporlama SDK'sı yoktur. Kişiler, konum, kamera, mikrofon veya kullanım erişimi istenmez.
 
-## Network access
+## Ağ erişimi
 
-Aether requests the `INTERNET` permission for one feature: the update check in *Settings → Update
-center*. When you tap it, the app sends a single HTTPS GET request to
-`https://api.github.com/repos/ereasaf9-hue/aether-client/releases/latest` and reads the version, notes
-and download link. GitHub receives your IP address as part of any HTTPS request. No device identifier
-or settings are sent. If you never open the update center, the app makes no network requests.
+`INTERNET` izni yalnızca *Ayarlar → Güncellemeler* ekranından kullanıcı güncelleme denetimini başlattığında kullanılır. Uygulama, bu depodaki son sürüm bilgisini almak için GitHub API'sine tek bir HTTPS GET isteği yapar. GitHub, olağan HTTPS bağlantısında IP adresinizi görebilir; cihaz kimliği ve ayarlar gönderilmez. Güncelleme denetimi kullanılmazsa uygulama ağ isteği yapmaz. İndirilen APK tarayıcıda açılır.
 
-Downloading an update opens the link in your browser; the browser's own privacy policy applies.
+## İzinler
 
-## Permissions and why they are needed
-
-| Permission | Why |
+| İzin | Kullanım amacı |
 |---|---|
-| `SYSTEM_ALERT_WINDOW` | Draw the floating Aether button and panel. Requested only when you enable the overlay, with an explanation screen. |
-| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | Keep the overlay alive while you play; Android requires a visible notification. |
-| `POST_NOTIFICATIONS` | Show that required notification on Android 13+. |
-| `VIBRATE` | Optional haptic feedback. |
-| `INTERNET`, `ACCESS_NETWORK_STATE` | Update check only. |
+| `SYSTEM_ALERT_WINDOW` | İsteğe bağlı yüzen RUST CLIENT düğmesi ve panelini diğer uygulamaların üzerinde göstermek. Kullanıcıyı Android'in özel izin ayarına yönlendirir; izin verilmezse oyun başlatma özelliği çalışmaya devam eder. |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | Kullanıcı overlay'i açtıktan sonra Android'in gerektirdiği görünür bildirimle yüzen pencereyi çalıştırmak. |
+| `POST_NOTIFICATIONS` | Android 13 ve sonrasında foreground service bildirimini göstermek için. |
+| `VIBRATE` | İsteğe bağlı hafif dokunsal geri bildirim. |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Yalnızca kullanıcı tarafından başlatılan sürüm denetimi. |
 
-## Package visibility
+## Minecraft erişimi
 
-The manifest declares a single `<queries>` entry for `com.mojang.minecraftpe`, used to detect whether
-Minecraft is installed and to launch it through its public launcher intent. Aether does not enumerate
-your installed apps and cannot read Minecraft's data directory.
+Manifestte yalnızca `com.mojang.minecraftpe` paketi sorgulanır. Bu, Minecraft'ın kurulu olup olmadığını belirlemek ve Android'in herkese açık launcher intent'iyle başlatmak içindir. RUST CLIENT kurulu uygulamaları listelemez, Minecraft dosyalarına erişmez ve oyun içi verileri okumaz.
 
-## Children
+## Çocuklar, değişiklikler ve iletişim
 
-Aether does not knowingly collect any personal data from anyone, including children.
-
-## Changes
-
-Material changes will be published in this repository before a release that implements them.
-
-## Contact
-
-Open an issue at `https://github.com/ereasaf9-hue/aether-client/issues`.
+Uygulama kişisel veri toplamayı amaçlamaz. Gizlilik uygulamasındaki önemli değişiklikler yeni bir sürümle birlikte bu depoda yayımlanır. Sorular için depoda issue açabilirsiniz.

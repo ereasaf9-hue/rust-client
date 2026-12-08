@@ -5,8 +5,10 @@
 #   ANDROID_NDK_HOME  optional; auto-detected from ANDROID_SDK_ROOT / ANDROID_HOME
 #   AETHER_ABI        default arm64-v8a
 #
-# Linking goes through rust/.cargo/config.toml -> scripts/android-linker.sh, which
-# drives Rust's bundled LLD against the NDK sysroot. That works on any host
+# Linking goes through scripts/android-linker.sh, which drives Rust's bundled LLD
+# against the NDK sysroot. The linker path is exported here rather than checked
+# into Cargo config so hosted runners and local clones use their own checkout path.
+# This works on any host
 # architecture (the NDK itself only ships x86_64 host binaries, which cannot run
 # on an arm64 build machine).
 set -euo pipefail
@@ -37,6 +39,8 @@ fi
 if ! rustup target list --installed | grep -qx aarch64-linux-android; then
   rustup target add aarch64-linux-android
 fi
+
+export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$ROOT/scripts/android-linker.sh"
 
 mkdir -p "$OUT/arm64-v8a"
 echo "== building aether ($ABI) =="

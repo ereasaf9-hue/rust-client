@@ -63,7 +63,7 @@ import com.aether.client.core.ReleaseInfo
 import com.aether.client.core.UpdateChecker
 import com.aether.client.overlay.OverlayPermissions
 import com.aether.client.ui.components.AetherCard
-import com.aether.client.ui.components.AetherLogo
+import com.aether.client.ui.components.RustClientLogo
 import com.aether.client.ui.components.ConfirmDialog
 import com.aether.client.ui.components.DangerButton
 import com.aether.client.ui.components.EmptyState
@@ -149,8 +149,8 @@ fun ConnectionScreen(vm: AetherViewModel, onBack: () -> Unit, onOverlay: () -> U
                     modifier = Modifier.fillMaxWidth(),
                     enabled = minecraft.installed,
                     onClick = {
-                        val ok = vm.launchMinecraft()
-                        message = if (ok) strings.t("home.launched") else strings.t("error.launch_failed")
+                        val result = vm.launchMinecraft()
+                        message = strings.t(vm.launchMessageKey(result))
                     },
                 )
                 if (message != null) {
@@ -376,7 +376,7 @@ fun ProfilesScreen(vm: AetherViewModel, onBack: () -> Unit) {
                     text = strings.t("profiles.export"),
                     modifier = Modifier.weight(1f),
                     icon = Icons.Rounded.Download,
-                    onClick = { exportLauncher.launch("aether-${config.activeProfile}.json") },
+                    onClick = { exportLauncher.launch("rust-client-${config.activeProfile}.json") },
                 )
                 GhostButton(
                     text = strings.t("profiles.import"),
@@ -599,7 +599,7 @@ fun UpdatesScreen(vm: AetherViewModel, onBack: () -> Unit) {
         ) {
             AetherCard(elevated = true) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    AetherLogo(size = 42.dp)
+                    RustClientLogo(size = 42.dp)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(strings.t("updates.current"), style = MaterialTheme.typography.labelSmall, color = AetherPalette.TextMuted)
@@ -783,7 +783,7 @@ fun DiagnosticsScreen(vm: AetherViewModel, onBack: () -> Unit) {
                     icon = Icons.Rounded.ContentCopy,
                     onClick = {
                         val report = buildString {
-                            appendLine("Aether Client ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+                            appendLine("RUST CLIENT ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
                             appendLine("Device: ${vm.device.value.manufacturer} ${vm.device.value.model} · Android ${vm.device.value.androidRelease} (API ${vm.device.value.sdk})")
                             appendLine("Date: ${SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date())}")
                             results.forEach { appendLine("${if (it.ok) "[OK]" else "[!!]"} ${it.id}: ${it.detail}") }
@@ -829,10 +829,10 @@ fun AboutScreen(vm: AetherViewModel, onBack: () -> Unit) {
                     .background(accent.copy(alpha = 0.10f)),
                 contentAlignment = Alignment.Center,
             ) {
-                AetherLogo(size = 54.dp)
+                RustClientLogo(size = 54.dp)
             }
             Spacer(Modifier.height(16.dp))
-            Text("AETHER CLIENT", style = MaterialTheme.typography.headlineMedium, letterSpacing = 6.sp, color = AetherPalette.TextPrimary)
+            Text("RUST CLIENT", style = MaterialTheme.typography.headlineMedium, letterSpacing = 4.sp, color = AetherPalette.TextPrimary)
             Spacer(Modifier.height(4.dp))
             Text("v${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelMedium, color = AetherPalette.TextMuted)
 

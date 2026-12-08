@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aether.client.core.LanguagePref
 import com.aether.client.core.Strings
-import com.aether.client.ui.components.AetherLogo
+import com.aether.client.ui.components.RustClientLogo
 import com.aether.client.ui.components.GhostButton
 import com.aether.client.ui.components.PrimaryButton
 import com.aether.client.ui.components.SegmentedControl
@@ -87,14 +87,14 @@ fun SplashScreen(strings: Strings, onDone: () -> Unit) {
                     .background(Color.White.copy(alpha = 0.04f)),
                 contentAlignment = Alignment.Center,
             ) {
-                AetherLogo(size = 62.dp)
+                RustClientLogo(size = 62.dp)
             }
             Spacer(Modifier.height(26.dp))
             Text(
-                text = "AETHER",
+                text = strings.t("app.name"),
                 style = MaterialTheme.typography.displayMedium,
                 color = Color.White,
-                letterSpacing = 10.sp,
+                letterSpacing = 4.sp,
                 modifier = Modifier.alpha(reveal.value),
             )
             Spacer(Modifier.height(6.dp))
@@ -172,10 +172,10 @@ fun OnboardingScreen(
                 .padding(horizontal = 22.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AetherLogo(size = 26.dp)
+            RustClientLogo(size = 26.dp)
             Spacer(Modifier.width(10.dp))
             Text(
-                "AETHER",
+                strings.t("app.name"),
                 style = MaterialTheme.typography.titleMedium,
                 letterSpacing = 4.sp,
                 color = Color.White,

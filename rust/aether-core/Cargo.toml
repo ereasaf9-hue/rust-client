@@ -3,7 +3,7 @@ name = "aether-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Aether Client core: configuration engine, HUD layout math, input statistics, localization."
+description = "RUST CLIENT core: configuration engine, HUD layout math, input statistics, localization."
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

@@ -18,7 +18,7 @@ def add(key, tr, en):
 
 
 # --- global -----------------------------------------------------------------
-add("app.name", "Aether Client", "Aether Client")
+add("app.name", "RUST CLIENT", "RUST CLIENT")
 add("splash.tagline", "Oyunun kontrolü senin elinde", "Control, refined")
 add("action.save", "Kaydet", "Save")
 add("action.cancel", "Vazgeç", "Cancel")
@@ -29,7 +29,8 @@ add("action.back", "Geri", "Back")
 add("action.next", "Devam", "Next")
 add("action.clear", "Temizle", "Clear")
 add("error.generic", "İşlem tamamlanamadı. Lütfen yeniden deneyin.", "The action could not be completed. Please try again.")
-add("error.launch_failed", "Minecraft başlatılamadı. Kurulu olduğundan emin olun.", "Minecraft could not be launched. Make sure it is installed.")
+add("error.launch_failed", "Android Minecraft'ı başlatamadı. Sistem ayarlarını kontrol edip yeniden deneyin.", "Android could not start Minecraft. Check system settings and try again.")
+add("error.minecraft_no_launcher", "Minecraft kurulu, ancak Android uygulama başlatma etkinliği sunmadı.", "Minecraft is installed, but Android did not provide a launcher activity for it.")
 add("status.supported", "Destekleniyor", "Supported")
 add("status.below_target", "Hedefin altında", "Below target")
 add("status.not_installed", "Kurulu değil", "Not installed")
@@ -56,7 +57,7 @@ add("option.dot", "Nokta", "Dot")
 add("option.cross", "Artı", "Cross")
 add("option.circle", "Halka", "Circle")
 add("option.diamond", "Elmas", "Diamond")
-add("option.aether", "Aether", "Aether")
+add("option.aether", "RUST CLIENT", "RUST CLIENT")
 
 # --- screens ----------------------------------------------------------------
 add("screen.hud.title", "HUD Düzenleyici", "HUD Editor")
@@ -92,7 +93,7 @@ add("screen.updates.subtitle", "Sürüm ve yayınlar", "Version and releases")
 add("screen.diagnostics.title", "Tanılama", "Diagnostics")
 add("screen.diagnostics.subtitle", "Sistem ve yapılandırma kontrolü", "System and configuration checks")
 add("screen.about.title", "Hakkında", "About")
-add("screen.about.subtitle", "Aether Client", "Aether Client")
+add("screen.about.subtitle", "RUST CLIENT", "RUST CLIENT")
 
 # --- home -------------------------------------------------------------------
 add("home.minecraft", "Minecraft Bedrock", "Minecraft Bedrock")
@@ -106,7 +107,7 @@ add("home.start_game", "Minecraft'ı Başlat", "Start Minecraft")
 add("home.install_first", "Önce Minecraft'ı kur", "Install Minecraft first")
 add("home.connection", "Bağlantı Merkezi", "Connection Center")
 add("home.launched", "Minecraft başlatılıyor.", "Launching Minecraft.")
-add("home.launched_with_overlay", "Minecraft başlatıldı, Aether düğmesi ekranda.", "Minecraft launched, Aether button is on screen.")
+add("home.launched_with_overlay", "Minecraft açıldı; RUST CLIENT yüzen arayüzü başlatılıyor.", "Minecraft opened; the RUST CLIENT floating panel is starting.")
 add("home.stats", "Cihaz Durumu", "Device Status")
 add("home.device", "Cihaz", "Device")
 add("home.android", "Android", "Android")
@@ -136,8 +137,8 @@ add("modules.empty", "Sonuç bulunamadı", "No results")
 add("modules.empty_body", "Aramanı veya filtrelerini değiştir.", "Try a different search or filter.")
 add("modules.reset_all", "Tüm modülleri sıfırla", "Reset all modules")
 add("modules.reset_all_body", "Tüm modüller kapatılacak ve ayarları fabrika değerlerine dönecek. Bu işlem geri alınamaz.", "All modules will be disabled and their settings restored to defaults. This cannot be undone.")
-add("modules.active_body", "Bu modül Aether içinde tam çalışır.", "This module is fully functional inside Aether.")
-add("modules.preview_body", "Yerleşim ve görünüm Aether'in önizlemesinde çalışır. Oyun içinde görünmesi, oyun tarafındaki bir bağlantı gerektirir.", "Layout and styling work in Aether's preview. Showing it in-game requires a game-side hook.")
+add("modules.active_body", "Bu modül RUST CLIENT içinde tam çalışır.", "This module is fully functional inside RUST CLIENT.")
+add("modules.preview_body", "Yerleşim ve görünüm RUST CLIENT'in önizlemesinde çalışır. Oyun içinde görünmesi, oyun tarafındaki bir bağlantı gerektirir.", "Layout and styling work in RUST CLIENT's preview. Showing it in-game requires a game-side hook.")
 add("modules.compatibility", "Uyumluluk", "Compatibility")
 add("modules.impact", "Performans etkisi", "Performance impact")
 add("modules.category", "Kategori", "Category")
@@ -158,7 +159,7 @@ add("modules.category.utility", "Yardımcı", "Utility")
 add("modules.impact.negligible", "İhmal edilebilir", "Negligible")
 add("modules.impact.low", "Düşük", "Low")
 add("modules.impact.medium", "Orta", "Medium")
-add("modules.scope.active", "Aether içinde", "Inside Aether")
+add("modules.scope.active", "RUST CLIENT içinde", "Inside RUST CLIENT")
 add("modules.scope.preview", "Önizleme", "Preview")
 add("modules.scope.unavailable", "Oyun verisi gerekir", "Requires game data")
 
@@ -192,7 +193,7 @@ add("setting.animations", "Animasyonlar", "Animations")
 # --- module catalog ---------------------------------------------------------
 MODULES = [
     ("fps_counter", "FPS Sayacı", "FPS Counter",
-     "Aether'in kendi kare hızını canlı ölçer.", "Measures Aether's own frame rate live.", None),
+     "RUST CLIENT'in kendi kare hızını canlı ölçer.", "Measures RUST CLIENT's own frame rate live.", None),
     ("cps_counter", "CPS Sayacı", "CPS Counter",
      "Uygulama içindeki dokunuş hızını ölçer.", "Counts tap speed inside the app.", None),
     ("ping_display", "Ping Göstergesi", "Ping Display",
@@ -225,7 +226,7 @@ MODULES = [
      "Nişangâh HUD düzenleyicide çizilir; oyun içine aktarım desteklenmez."),
     ("custom_hud", "Özel HUD", "Custom HUD",
      "Kendi HUD bileşenlerini oluştur.", "Build your own HUD components.",
-     "Bileşenler Aether önizlemesinde görünür; oyun içine enjeksiyon yapılmaz."),
+     "Bileşenler RUST CLIENT önizlemesinde görünür; oyun içine enjeksiyon yapılmaz."),
     ("hud_scaling", "HUD Ölçekleme", "HUD Scaling",
      "HUD öğelerinin ölçeğini ayarlar.", "Adjusts the scale of HUD elements.", None),
     ("hud_opacity", "HUD Saydamlığı", "HUD Opacity",
@@ -239,13 +240,13 @@ MODULES = [
      "Dokunma girdisini oyuna aktarmak Android tarafından desteklenmez; değer profilde saklanır."),
     ("horizontal_sensitivity", "Yatay Hassasiyet", "Horizontal Sensitivity",
      "Yatay hassasiyet değerini saklar.", "Stores the horizontal sensitivity value.",
-     "Değer yalnızca Aether profilinde saklanır, oyuna uygulanamaz."),
+     "Değer yalnızca RUST CLIENT profilinde saklanır, oyuna uygulanamaz."),
     ("vertical_sensitivity", "Dikey Hassasiyet", "Vertical Sensitivity",
      "Dikey hassasiyet değerini saklar.", "Stores the vertical sensitivity value.",
-     "Değer yalnızca Aether profilinde saklanır, oyuna uygulanamaz."),
+     "Değer yalnızca RUST CLIENT profilinde saklanır, oyuna uygulanamaz."),
     ("dead_zone", "Ölü Bölge", "Dead Zone",
      "Küçük hareketleri yok sayar.", "Ignores small movements.",
-     "Ölü bölge Aether'in kendi profilinde tutulur; oyuna uygulanamaz."),
+     "Ölü bölge RUST CLIENT'in kendi profilinde tutulur; oyuna uygulanamaz."),
     ("touch_layout", "Dokunma Düzeni", "Touch Layout",
      "Düğme düzeni tercihini saklar.", "Stores your button layout preference.",
      "Oyun içi düzen Android tarafından değiştirilemez."),
@@ -262,7 +263,7 @@ MODULES = [
     ("input_calibration", "Girdi Kalibrasyonu", "Input Calibration",
      "Sensör sıfır noktasını kalibre eder.", "Calibrates the sensor zero point.", None),
     ("purple_themes", "Mor Temalar", "Purple Themes",
-     "Aether'in mor temasını seçer.", "Selects Aether's purple theme.", None),
+     "RUST CLIENT'in mor temasını seçer.", "Selects RUST CLIENT's purple theme.", None),
     ("accent_colors", "Vurgu Renkleri", "Accent Colors",
      "Vurgu rengini belirler.", "Sets the accent color.", None),
     ("hud_presets", "HUD Hazır Ayarları", "HUD Presets",
@@ -316,14 +317,14 @@ for mid, tr_name, en_name, tr_desc, en_desc, reason in MODULES:
                 "The player heading needed by a compass is not shared by Android.",
             "Nişangâh HUD düzenleyicide çizilir; oyun içine aktarım desteklenmez.":
                 "The crosshair is drawn in the HUD editor; it cannot be injected into the game.",
-            "Bileşenler Aether önizlemesinde görünür; oyun içine enjeksiyon yapılmaz.":
-                "Components render in Aether's preview; nothing is injected into the game.",
+            "Bileşenler RUST CLIENT önizlemesinde görünür; oyun içine enjeksiyon yapılmaz.":
+                "Components render in RUST CLIENT's preview; nothing is injected into the game.",
             "Dokunma girdisini oyuna aktarmak Android tarafından desteklenmez; değer profilde saklanır.":
                 "Android does not allow injecting touch input into another app; the value is stored in your profile.",
-            "Değer yalnızca Aether profilinde saklanır, oyuna uygulanamaz.":
-                "The value is stored in the Aether profile only and cannot be applied to the game.",
-            "Ölü bölge Aether'in kendi profilinde tutulur; oyuna uygulanamaz.":
-                "The dead zone is kept in Aether's own profile and cannot be applied to the game.",
+            "Değer yalnızca RUST CLIENT profilinde saklanır, oyuna uygulanamaz.":
+                "The value is stored in the RUST CLIENT profile only and cannot be applied to the game.",
+            "Ölü bölge RUST CLIENT'in kendi profilinde tutulur; oyuna uygulanamaz.":
+                "The dead zone is kept in RUST CLIENT's own profile and cannot be applied to the game.",
             "Oyun içi düzen Android tarafından değiştirilemez.":
                 "The in-game layout cannot be changed by another Android app.",
             "Oyun düğmeleri değiştirilemez; değer profilde saklanır.":
@@ -331,7 +332,7 @@ for mid, tr_name, en_name, tr_desc, en_desc, reason in MODULES:
         }.get(reason, "Bu veri Android tarafından üçüncü taraf uygulamalara açılmaz."))
 
 # --- HUD --------------------------------------------------------------------
-add("hud.preview_note", "Bu bir Aether önizlemesidir. Oyun içine enjeksiyon yapılmaz; yerleşim ve stil profilinizde saklanır.", "This is an Aether preview. Nothing is injected into the game; the layout and styling are stored in your profile.")
+add("hud.preview_note", "Bu bir RUST CLIENT önizlemesidir. Oyun içine enjeksiyon yapılmaz; yerleşim ve stil profilinizde saklanır.", "This is an RUST CLIENT preview. Nothing is injected into the game; the layout and styling are stored in your profile.")
 add("hud.grid", "Izgara", "Grid")
 add("hud.guides", "Kılavuzlar", "Guides")
 add("hud.master", "Genel", "Master")
@@ -372,7 +373,7 @@ add("performance.jank", "Takılma {0}%", "Jank {0}%")
 add("performance.p99", "P99", "P99")
 add("performance.min", "En düşük", "Min")
 add("performance.frames", "Kare", "Frames")
-add("performance.disclaimer", "Bu değerler Aether'in kendi çizim hızını ölçer. Minecraft'ın iç FPS'i Android tarafından paylaşılmadığı için gösterilmez.", "These values measure Aether's own rendering. Minecraft's internal FPS is not shown because Android does not expose it.")
+add("performance.disclaimer", "Bu değerler RUST CLIENT'in kendi çizim hızını ölçer. Minecraft'ın iç FPS'i Android tarafından paylaşılmadığı için gösterilmez.", "These values measure RUST CLIENT's own rendering. Minecraft's internal FPS is not shown because Android does not expose it.")
 add("performance.device", "Kaynaklar", "Resources")
 add("performance.thermal", "Termal", "Thermal")
 add("performance.thermal.none", "Normal", "Normal")
@@ -394,7 +395,7 @@ add("performance.collecting", "Örnekler toplanıyor…", "Collecting samples…
 
 # --- controls ---------------------------------------------------------------
 add("controls.profiles", "Profiller", "Profiles")
-add("controls.scope_note", "Bu değerler Aether profilinde saklanır. Android, başka bir uygulamanın dokunma girdisini değiştirmeye izin vermez; oyun içi hassasiyet uygulanmaz.", "These values are stored in your Aether profile. Android does not allow changing another app's touch input, so nothing is applied in-game.")
+add("controls.scope_note", "Bu değerler RUST CLIENT profilinde saklanır. Android, başka bir uygulamanın dokunma girdisini değiştirmeye izin vermez; oyun içi hassasiyet uygulanmaz.", "These values are stored in your RUST CLIENT profile. Android does not allow changing another app's touch input, so nothing is applied in-game.")
 add("controls.presets", "Hazır Ayarlar", "Presets")
 add("controls.preset.low", "Düşük", "Low")
 add("controls.preset.medium", "Orta", "Medium")
@@ -426,7 +427,7 @@ add("gyro.reset", "Sıfırla", "Reset")
 add("gyro.scope_note", "Sensör yalnızca bu ekran açıkken okunur; arka planda örnekleme yapılmaz.", "The sensor is read only while this screen is open; nothing samples in the background.")
 
 # --- hotbar -----------------------------------------------------------------
-add("hotbar.scope_note", "Slot etiketleri Aether profilinde saklanır ve yüzen panelden erişilebilir. Oyun içi hotbar Android tarafından değiştirilemez.", "Slot labels are stored in your Aether profile and available from the floating panel. The in-game hotbar cannot be modified by Android.")
+add("hotbar.scope_note", "Slot etiketleri RUST CLIENT profilinde saklanır ve yüzen panelden erişilebilir. Oyun içi hotbar Android tarafından değiştirilemez.", "Slot labels are stored in your RUST CLIENT profile and available from the floating panel. The in-game hotbar cannot be modified by Android.")
 add("hotbar.presets", "Hazır Düzenler", "Presets")
 add("hotbar.preset.default", "Varsayılan", "Default")
 add("hotbar.preset.pvp", "PvP", "PvP")
@@ -445,24 +446,27 @@ add("overlay.hud_visible", "HUD görünür", "HUD visible")
 add("overlay.gyro", "Jiroskop", "Gyroscope")
 add("overlay.open_app", "Uygulamayı aç", "Open app")
 add("overlay.explain_title", "Yüzen arayüz nasıl çalışır", "How the overlay works")
-add("overlay.explain_body", "Aether, Android'in ekran üstü penceresi iznini kullanır. İzin yalnızca düğme ve panel için gereklidir; oyunun çizimine veya girdisine erişilmez.", "Aether uses Android's display-over-other-apps permission. It is needed only for the button and panel; the game's rendering and input are never accessed.")
+add("overlay.explain_body", "RUST CLIENT, Android'in ekran üstü penceresi iznini kullanır. İzin yalnızca düğme ve panel için gereklidir; oyunun çizimine veya girdisine erişilmez.", "RUST CLIENT uses Android's display-over-other-apps permission. It is needed only for the button and panel; the game's rendering and input are never accessed.")
 add("overlay.enabled", "Yüzen arayüz", "Floating overlay")
 add("overlay.running", "Etkin · bildirim görünür", "Active · notification visible")
 add("overlay.stopped", "Kapalı", "Off")
-add("overlay.permission_missing", "Ekran üstü izni verilmedi", "Screen-over-other-apps permission not granted")
+add("overlay.permission_granted", "İzin verildi", "Permission granted")
+add("overlay.manage", "Yönet", "Manage")
+add("overlay.permission_missing", "Yüzen düğme için diğer uygulamaların üzerinde gösterme izni gerekir.", "Display-over-other-apps permission is required for the floating button.")
 add("overlay.hidden", "Düğmeyi gizle", "Hide button")
 add("overlay.hidden_body", "Hizmet çalışmaya devam eder; düğme yeniden açılana kadar görünmez.", "The service keeps running; the button stays hidden until re-enabled.")
 add("overlay.haptics", "Dokunsal geri bildirim", "Haptic feedback")
 add("overlay.auto_attach", "Oyunla birlikte aç", "Attach with the game")
-add("overlay.auto_attach_body", "Minecraft Aether'den başlatıldığında düğmeyi otomatik göster.", "Show the button automatically when Minecraft is launched from Aether.")
+add("overlay.auto_attach_body", "Minecraft RUST CLIENT'ten başlatıldığında düğmeyi otomatik göster.", "Show the button automatically when Minecraft is launched from RUST CLIENT.")
 add("overlay.appearance", "Görünüm", "Appearance")
 add("overlay.size", "Düğme boyutu", "Button size")
 add("overlay.opacity", "Saydamlık", "Opacity")
 add("overlay.panel_scale", "Panel ölçeği", "Panel scale")
 add("overlay.reset_position", "Konumu sıfırla", "Reset position")
 add("overlay.limitations_title", "Android sınırları", "Android limits")
-add("overlay.limitations_body", "Yüzen pencere, oyunun iç çizim verilerine erişemez; bu yüzden panelde yalnızca Aether'in kendi ölçümleri gösterilir. Pil tasarrufu veya kısıtlayıcı üretici yazılımı servisi durdurabilir.", "A floating window cannot read the game's internal rendering data, so the panel only shows Aether's own metrics. Battery savers or restrictive OEM software may stop the service.")
+add("overlay.limitations_body", "Yüzen pencere, oyunun iç çizim verilerine erişemez; bu yüzden panelde yalnızca RUST CLIENT'in kendi ölçümleri gösterilir. Pil tasarrufu veya kısıtlayıcı üretici yazılımı servisi durdurabilir.", "A floating window cannot read the game's internal rendering data, so the panel only shows RUST CLIENT's own metrics. Battery savers or restrictive OEM software may stop the service.")
 add("overlay.started", "Yüzen arayüz başlatıldı.", "Overlay started.")
+add("overlay.start_failed", "Minecraft açıldı ancak Android yüzen paneli başlatamadı. Panel olmadan oynamaya devam edebilirsiniz.", "Minecraft was opened, but Android could not start the floating panel. You can still play without it.")
 
 # --- language ---------------------------------------------------------------
 add("language.system", "Sistem", "System")
@@ -512,7 +516,7 @@ add("general.reset_done", "Ayarlar sıfırlandı.", "Settings reset.")
 
 add("account.local_only", "Yalnızca bu cihazda", "This device only")
 add("account.ms_title", "Microsoft hesabı bağlı değil", "No Microsoft account connected")
-add("account.ms_body", "Aether, Microsoft/Xbox oturum açma akışına sahip değildir ve şifre toplamaz. Oyun içi hesabın Minecraft tarafından yönetilir.", "Aether has no Microsoft/Xbox sign-in flow and never collects passwords. Your in-game account is managed by Minecraft.")
+add("account.ms_body", "RUST CLIENT, Microsoft/Xbox oturum açma akışına sahip değildir ve şifre toplamaz. Oyun içi hesabın Minecraft tarafından yönetilir.", "RUST CLIENT has no Microsoft/Xbox sign-in flow and never collects passwords. Your in-game account is managed by Minecraft.")
 add("account.data", "Veriler", "Data")
 add("account.storage", "Depolama", "Storage")
 add("account.storage_body", "Yapılandırma uygulamanın özel dizininde tutulur.", "Configuration is kept in the app's private directory.")
@@ -533,19 +537,19 @@ add("connection.arch", "Mimari", "Architecture")
 add("connection.integration", "Oyun içi entegrasyon", "In-game integration")
 add("connection.integration_none", "Yok", "None")
 add("connection.integration_title", "Entegrasyon sınırı", "Integration limit")
-add("connection.integration_body", "Aether, Minecraft'ın çizimine, girdisine veya oyun durumuna erişmez. Android, imzası doğrulanmış başka bir uygulamanın sürecine kod enjekte etmeye izin vermez. Bu nedenle Aether güvenli bir yoldaş uygulaması olarak tasarlandı.", "Aether does not access Minecraft's rendering, input or game state. Android does not allow injecting code into another signed app's process, so Aether is designed as a safe companion app.")
+add("connection.integration_body", "RUST CLIENT, Minecraft'ın çizimine, girdisine veya oyun durumuna erişmez. Android, imzası doğrulanmış başka bir uygulamanın sürecine kod enjekte etmeye izin vermez. Bu nedenle RUST CLIENT güvenli bir yoldaş uygulaması olarak tasarlandı.", "RUST CLIENT does not access Minecraft's rendering, input or game state. Android does not allow injecting code into another signed app's process, so RUST CLIENT is designed as a safe companion app.")
 add("connection.overlay", "Yüzen arayüz", "Floating overlay")
 add("connection.overlay_granted", "İzin verildi", "Permission granted")
 add("connection.overlay_denied", "İzin gerekli", "Permission required")
-add("connection.overlay_body", "Minecraft üzerinde Aether düğmesini göster.", "Show the Aether button over Minecraft.")
+add("connection.overlay_body", "Minecraft üzerinde RUST CLIENT düğmesini göster.", "Show the RUST CLIENT button over Minecraft.")
 add("connection.grant", "İzin ver", "Grant")
 add("connection.account", "Hesap", "Account")
 add("connection.ms_title", "Microsoft oturumu", "Microsoft session")
 add("connection.ms_body", "Resmî oturum açma akışı bu sürümde sunulmuyor.", "No official sign-in flow ships in this version.")
 add("connection.troubleshoot", "Sorun Giderme", "Troubleshooting")
 add("connection.troubleshoot.t1", "Minecraft'ın Play Store'dan kurulu olduğundan emin olun.", "Make sure Minecraft is installed from the Play Store.")
-add("connection.troubleshoot.t2", "Ekran üstü iznini Ayarlar > Uygulamalar > Aether üzerinden verin.", "Grant the overlay permission in Settings > Apps > Aether.")
-add("connection.troubleshoot.t3", "Pil optimizasyonu yüzen arayüzü durduruyorsa Aether'i istisnaya ekleyin.", "If battery optimization stops the overlay, add Aether to the exceptions.")
+add("connection.troubleshoot.t2", "Ekran üstü iznini Ayarlar > Uygulamalar > RUST CLIENT üzerinden verin.", "Grant the overlay permission in Settings > Apps > RUST CLIENT.")
+add("connection.troubleshoot.t3", "Pil optimizasyonu yüzen arayüzü durduruyorsa RUST CLIENT'i istisnaya ekleyin.", "If battery optimization stops the overlay, add RUST CLIENT to the exceptions.")
 add("connection.troubleshoot.t4", "Sorun sürerse Tanılama ekranındaki raporu paylaşın.", "If the problem persists, share the Diagnostics report.")
 
 # --- profiles ---------------------------------------------------------------
@@ -554,7 +558,7 @@ add("profiles.export", "Dışa aktar", "Export")
 add("profiles.import", "İçe aktar", "Import")
 add("profiles.exported", "Profil dışa aktarıldı.", "Profile exported.")
 add("profiles.imported", "Profil içe aktarıldı.", "Profile imported.")
-add("profiles.import_invalid", "Dosya geçerli bir Aether yapılandırması değil.", "The file is not a valid Aether configuration.")
+add("profiles.import_invalid", "Dosya geçerli bir RUST CLIENT yapılandırması değil.", "The file is not a valid RUST CLIENT configuration.")
 add("profiles.activated", "Profil etkinleştirildi.", "Profile activated.")
 add("profiles.active", "Etkin", "Active")
 add("profiles.delete_title", "Profil silinsin mi?", "Delete profile?")
@@ -601,19 +605,19 @@ add("about.engine", "Motor", "Engine")
 add("about.schema", "Şema", "Schema")
 add("about.platform", "Platform", "Platform")
 add("about.abi", "Mimari", "Architecture")
-add("about.description", "Aether Client, Rust ile yazılmış bir yapılandırma ve arayüz çekirdeği üzerinde çalışan bir Minecraft Bedrock yoldaş uygulamasıdır. Hiçbir oyun dosyası dağıtılmaz, hiçbir şifre toplanmaz.", "Aether Client is a Minecraft Bedrock companion app running on a Rust configuration and UI core. No game files are distributed and no passwords are collected.")
+add("about.description", "RUST CLIENT, Rust ile yazılmış bir çekirdek üzerinde çalışan bir Minecraft Bedrock yardımcı uygulamasıdır. Oyun dosyası dağıtılmaz ve parola toplanmaz.", "RUST CLIENT is a Minecraft Bedrock companion app with a Rust core. No game files are distributed and no passwords are collected.")
 add("about.github", "GitHub'da aç", "Open on GitHub")
-add("about.legal", "Aether Client bağımsız bir projedir. Minecraft ve Microsoft, Mojang Studios ve Microsoft Corporation'ın tescilli markalarıdır.", "Aether Client is an independent project. Minecraft and Microsoft are trademarks of Mojang Studios and Microsoft Corporation.")
+add("about.legal", "RUST CLIENT bağımsız bir projedir. Minecraft ve Microsoft, Mojang Studios ve Microsoft Corporation'ın tescilli markalarıdır.", "RUST CLIENT is an independent project. Minecraft and Microsoft are trademarks of Mojang Studios and Microsoft Corporation.")
 
 # --- onboarding -------------------------------------------------------------
-add("onboarding.1.title", "Aether'e hoş geldin", "Welcome to Aether")
+add("onboarding.1.title", "RUST CLIENT'e hoş geldin", "Welcome to RUST CLIENT")
 add("onboarding.1.body", "Tek bir yerden HUD yerleşimini, kontrolleri ve performansı yönet. Her şey cihazında kalır.", "Manage your HUD layout, controls and performance from one place. Everything stays on your device.")
 add("onboarding.2.title", "Görsel HUD düzenleyici", "Visual HUD editor")
 add("onboarding.2.body", "Öğeleri sürükle, ızgaraya yapıştır, hizalama kılavuzlarıyla yerleştir ve birden çok profilde sakla.", "Drag elements, snap to the grid, align them with guides and store layouts in multiple profiles.")
 add("onboarding.3.title", "Gerçek ölçümler", "Real measurements")
 add("onboarding.3.body", "Kare süreleri, RAM, CPU, pil ve termal durum canlı izlenir. Ölçemediğimiz hiçbir değeri göstermeyiz.", "Frame times, RAM, CPU, battery and thermal state are tracked live. We never show a value we cannot measure.")
 add("onboarding.4.title", "Dil ve yüzen arayüz", "Language and overlay")
-add("onboarding.4.body", "Türkçe veya İngilizce çalış; istersen Minecraft üzerinde yüzen Aether düğmesini aç.", "Run in Turkish or English; optionally enable the floating Aether button over Minecraft.")
+add("onboarding.4.body", "Türkçe veya İngilizce çalış; istersen Minecraft üzerinde yüzen RUST CLIENT düğmesini aç.", "Run in Turkish or English; optionally enable the floating RUST CLIENT button over Minecraft.")
 add("onboarding.skip", "Atla", "Skip")
 add("onboarding.start", "Başla", "Start")
 add("onboarding.language_pick", "Dil", "Language")

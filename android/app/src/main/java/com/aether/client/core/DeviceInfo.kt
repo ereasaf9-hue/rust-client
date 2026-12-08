@@ -2,6 +2,7 @@ package com.aether.client.core
 
 import android.app.ActivityManager
 import android.content.Context
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
@@ -139,6 +140,16 @@ val TARGET_BEDROCK = listOf(1, 26, 60)
 
 enum class Compatibility { NOT_INSTALLED, SUPPORTED, BELOW_TARGET, UNKNOWN }
 
+enum class MinecraftLaunchFailure { NOT_INSTALLED, NO_LAUNCHER_ACTIVITY, SYSTEM_REJECTED }
+
+enum class OverlayStartStatus { NOT_REQUESTED, STARTED, PERMISSION_MISSING, FAILED }
+
+data class MinecraftLaunchResult(
+    val launched: Boolean,
+    val failure: MinecraftLaunchFailure? = null,
+    val overlayStatus: OverlayStartStatus = OverlayStartStatus.NOT_REQUESTED,
+)
+
 data class MinecraftInfo(
     val installed: Boolean = false,
     val version: String? = null,
@@ -189,16 +200,25 @@ object MinecraftProbe {
         }
     }
 
-    /** Launch through the launcher intent Android exposes. Returns false if unavailable. */
-    fun launch(context: Context): Boolean {
+    /** Launch only through the public launcher intent Android exposes. */
+    fun launch(context: Context): MinecraftLaunchResult {
         return try {
+            try {
+                context.packageManager.getPackageInfo(MINECRAFT_PACKAGE, 0)
+            } catch (_: PackageManager.NameNotFoundException) {
+                return MinecraftLaunchResult(false, MinecraftLaunchFailure.NOT_INSTALLED)
+            }
             val intent = context.packageManager.getLaunchIntentForPackage(MINECRAFT_PACKAGE)
-                ?: return false
+                ?: return MinecraftLaunchResult(false, MinecraftLaunchFailure.NO_LAUNCHER_ACTIVITY)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
-            true
-        } catch (t: Throwable) {
-            false
+            MinecraftLaunchResult(true)
+        } catch (_: ActivityNotFoundException) {
+            MinecraftLaunchResult(false, MinecraftLaunchFailure.NO_LAUNCHER_ACTIVITY)
+        } catch (_: SecurityException) {
+            MinecraftLaunchResult(false, MinecraftLaunchFailure.SYSTEM_REJECTED)
+        } catch (_: Exception) {
+            MinecraftLaunchResult(false, MinecraftLaunchFailure.SYSTEM_REJECTED)
         }
     }
 }

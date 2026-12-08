@@ -118,7 +118,7 @@ pub struct Appearance {
 impl Default for Appearance {
     fn default() -> Self {
         Self {
-            accent: "#9333EA".to_string(),
+            accent: "#8B5CF6".to_string(),
             ui_scale: 1.0,
             background: BackgroundStyle::Midnight,
             reduce_motion: false,
@@ -299,7 +299,7 @@ impl AetherConfig {
         self.appearance.ui_scale = clamp01(self.appearance.ui_scale, 0.85, 1.15);
         if !valid_hex_color(&self.appearance.accent) {
             warnings.push("accent color was reset".to_string());
-            self.appearance.accent = "#9333EA".to_string();
+            self.appearance.accent = "#8B5CF6".to_string();
         }
 
         self.performance.sample_interval_ms = self.performance.sample_interval_ms.clamp(250, 5000);
@@ -666,7 +666,7 @@ mod tests {
         let mut cfg = AetherConfig::default();
         cfg.appearance.accent = "purple".into();
         cfg.validate();
-        assert_eq!(cfg.appearance.accent, "#9333EA");
+        assert_eq!(cfg.appearance.accent, "#8B5CF6");
     }
 
     #[test]

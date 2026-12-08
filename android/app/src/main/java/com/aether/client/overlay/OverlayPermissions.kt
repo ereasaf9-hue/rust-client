@@ -6,7 +6,7 @@ import android.net.Uri
 import android.provider.Settings
 
 /**
- * Wraps Android's supported floating-window permission. Aether never attempts to
+ * Wraps Android's supported floating-window permission. The app never attempts to
  * bypass the restriction: without this grant the overlay simply cannot be shown
  * and the UI explains why.
  */

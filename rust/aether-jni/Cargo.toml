@@ -3,7 +3,7 @@ name = "aether-jni"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "JNI surface between the Aether Client Android app and the Rust core."
+description = "JNI surface between the RUST CLIENT Android app and the Rust core."
 
 [lib]
 name = "aether"

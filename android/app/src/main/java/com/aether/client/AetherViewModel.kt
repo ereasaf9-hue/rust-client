@@ -25,10 +25,13 @@ import com.aether.client.core.HudLayout
 import com.aether.client.core.LanguagePref
 import com.aether.client.core.Localization
 import com.aether.client.core.MinecraftInfo
+import com.aether.client.core.MinecraftLaunchFailure
+import com.aether.client.core.MinecraftLaunchResult
 import com.aether.client.core.MinecraftProbe
 import com.aether.client.core.ModuleCatalog
 import com.aether.client.core.ModuleState
 import com.aether.client.core.NativeCpsCounter
+import com.aether.client.core.OverlayStartStatus
 import com.aether.client.core.PerformanceModes
 import com.aether.client.core.ReleaseInfo
 import com.aether.client.core.Strings
@@ -319,9 +322,14 @@ class AetherViewModel(application: Application) : AndroidViewModel(application) 
 
     fun startOverlay(): Boolean {
         if (!canDrawOverlays()) return false
-        OverlayService.start(getApplication())
-        overlayRunning = true
-        return true
+        return runCatching {
+            OverlayService.start(getApplication())
+            overlayRunning = true
+            true
+        }.getOrElse {
+            overlayRunning = false
+            false
+        }
     }
 
     fun stopOverlay() {
@@ -333,12 +341,29 @@ class AetherViewModel(application: Application) : AndroidViewModel(application) 
         overlayRunning = OverlayService.isRunning
     }
 
-    fun launchMinecraft(): Boolean {
-        val launched = MinecraftProbe.launch(getApplication())
-        if (launched && repo.config.value.overlay.enabled && canDrawOverlays()) {
-            startOverlay()
+    fun launchMinecraft(): MinecraftLaunchResult {
+        val overlayStatus = if (repo.config.value.overlay.enabled) {
+            when {
+                !canDrawOverlays() -> OverlayStartStatus.PERMISSION_MISSING
+                startOverlay() -> OverlayStartStatus.STARTED
+                else -> OverlayStartStatus.FAILED
+            }
+        } else {
+            OverlayStartStatus.NOT_REQUESTED
         }
-        return launched
+        return MinecraftProbe.launch(getApplication()).copy(overlayStatus = overlayStatus)
+    }
+
+    fun launchMessageKey(result: MinecraftLaunchResult): String = when {
+        !result.launched -> when (result.failure) {
+            MinecraftLaunchFailure.NOT_INSTALLED -> "home.minecraft_missing"
+            MinecraftLaunchFailure.NO_LAUNCHER_ACTIVITY -> "error.minecraft_no_launcher"
+            MinecraftLaunchFailure.SYSTEM_REJECTED, null -> "error.launch_failed"
+        }
+        result.overlayStatus == OverlayStartStatus.PERMISSION_MISSING -> "overlay.permission_missing"
+        result.overlayStatus == OverlayStartStatus.FAILED -> "overlay.start_failed"
+        result.overlayStatus == OverlayStartStatus.STARTED -> "home.launched_with_overlay"
+        else -> "home.launched"
     }
 
     // ----------------------------------------------------------- diagnostics

@@ -37,7 +37,7 @@ data class GeneralSettings(
 
 @Serializable
 data class Appearance(
-    val accent: String = "#9333EA",
+    val accent: String = "#8B5CF6",
     val uiScale: Float = 1f,
     val background: String = "midnight",
     val reduceMotion: Boolean = false,
@@ -146,7 +146,7 @@ object BackgroundStyles {
 
 object Accents {
     val all = listOf(
-        "#9333EA", // Aether violet (default)
+        "#8B5CF6", // Rust Client violet (default)
         "#A855F7", // Bright violet
         "#6366F1", // Indigo
         "#0EA5E9", // Cyan

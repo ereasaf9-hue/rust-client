@@ -17,11 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -66,16 +64,14 @@ object Routes {
 
     fun module(id: String) = "module/$id"
 
-    val topLevel = setOf(HOME, HUD, MODULES, PERFORMANCE, SETTINGS)
+    val topLevel = setOf(HOME, MODULES, SETTINGS)
 }
 
 private data class NavItem(val route: String, val labelKey: String, val icon: ImageVector)
 
 private val items = listOf(
     NavItem(Routes.HOME, "nav.home", Icons.Rounded.Home),
-    NavItem(Routes.HUD, "nav.hud", Icons.Rounded.Dashboard),
     NavItem(Routes.MODULES, "nav.modules", Icons.Rounded.Layers),
-    NavItem(Routes.PERFORMANCE, "nav.performance", Icons.Rounded.Speed),
     NavItem(Routes.SETTINGS, "nav.settings", Icons.Rounded.Settings),
 )
 

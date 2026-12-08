@@ -2,33 +2,30 @@ package com.aether.client.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-/**
- * The single source of truth for Aether's palette. Screens never invent colors;
- * everything is derived from these tokens plus the user's accent choice.
- */
+/** Central color tokens for the Rust Client design system. */
 object AetherPalette {
-    val Primary = Color(0xFF9333EA)
+    val Primary = Color(0xFF8B5CF6)
     val BrightPurple = Color(0xFFA855F7)
-    val SoftViolet = Color(0xFFC084FC)
+    val SoftViolet = Color(0xFFA78BFA)
     val DeepViolet = Color(0xFF581C87)
 
-    val Background = Color(0xFF080610)
-    val BackgroundSecondary = Color(0xFF100B19)
-    val Surface = Color(0xFF171020)
-    val SurfaceElevated = Color(0xFF21172E)
-    val SurfaceHighlight = Color(0xFF2B1D3C)
+    val Background = Color(0xFF0D0D12)
+    val BackgroundSecondary = Color(0xFF15151D)
+    val Surface = Color(0xFF1C1C27)
+    val SurfaceElevated = Color(0xFF242431)
+    val SurfaceHighlight = Color(0xFF30303D)
 
-    val TextPrimary = Color(0xFFFFFFFF)
-    val TextSecondary = Color(0xFFB9A9CB)
-    val TextMuted = Color(0xFF81728F)
+    val TextPrimary = Color(0xFFF5F5FA)
+    val TextSecondary = Color(0xFF9292A3)
+    val TextMuted = Color(0xFF626273)
 
-    val Border = Color(0xFF332443)
+    val Border = Color(0xFF30303D)
     val Success = Color(0xFF22C55E)
     val Warning = Color(0xFFF59E0B)
     val Error = Color(0xFFEF4444)
 }
 
-/** Parses `#RRGGBB`; falls back to the Aether violet on anything unexpected. */
+/** Parses `#RRGGBB`; falls back to the Rust Client violet on invalid input. */
 fun parseAccent(hex: String): Color {
     return try {
         val cleaned = hex.removePrefix("#")

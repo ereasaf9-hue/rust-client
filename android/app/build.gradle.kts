@@ -27,13 +27,13 @@ android {
         applicationId = "com.aether.client"
         minSdk = 30
         targetSdk = 35
-        versionCode = (project.findProperty("aether.versionCode") as String?)?.toInt() ?: 1
-        versionName = (project.findProperty("aether.versionName") as String?) ?: "1.0.0"
+        versionCode = (project.findProperty("rustclient.versionCode") as String?)?.toInt() ?: 5
+        versionName = (project.findProperty("rustclient.versionName") as String?) ?: "1.1.0"
         resourceConfigurations += listOf("en", "tr")
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
-        buildConfigField("String", "CORE_EXPECTED", "\"1.0.0\"")
+        buildConfigField("String", "CORE_EXPECTED", "\"1.1.0\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -157,7 +157,7 @@ val skipRust = project.hasProperty("aether.skipRust")
 
 val cargoBuild = tasks.register<Exec>("cargoBuildRust") {
     group = "rust"
-    description = "Cross-compiles the Aether Rust core into app/src/main/jniLibs/arm64-v8a."
+        description = "Cross-compiles the RUST CLIENT Rust core into app/src/main/jniLibs/arm64-v8a."
     workingDir = rootProject.projectDir.parentFile
     commandLine("bash", "scripts/build-rust.sh")
 }
